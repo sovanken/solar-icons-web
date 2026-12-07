@@ -165,7 +165,7 @@ export function IconGrid({ collection, visible, inspected }: Props) {
 
   return (
     <section aria-label="Icons" className="flex min-w-0 flex-1 flex-col gap-3 md:gap-0">
-      {/* Phones: "1,576 icons · Linear" plus the categories sheet. */}
+      {/* Phones: "1,692 icons · Linear" plus the categories sheet. */}
       <div className="flex items-center justify-between gap-3 md:hidden">
         <p className="text-[13px] font-medium text-muted-foreground" aria-live="polite">
           {count} {adjective}

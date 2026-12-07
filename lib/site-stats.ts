@@ -6,10 +6,10 @@
 /// names Iconify hides from its categories (the package keeps those so old
 /// code compiles, but they have no tile here).
 
-export const PACKAGE_VERSION = "2.1.0";
-export const ICON_COUNT = 1576;
+export const PACKAGE_VERSION = "2.2.0";
+export const ICON_COUNT = 1692;
 export const STYLE_COUNT = 6;
-export const SVG_COUNT = 9468;
+export const SVG_COUNT = 10326;
 export const MIN_FLUTTER = "3.27";
 export const MIN_DART = "3.6";
 
