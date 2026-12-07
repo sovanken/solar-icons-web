@@ -164,7 +164,7 @@ export function IconGrid({ collection, visible, inspected }: Props) {
   const noun = visible.length === 1 ? "icon" : "icons";
 
   return (
-    <section aria-label="Icons" className="flex min-w-0 flex-1 flex-col gap-3 sm:gap-4">
+    <section aria-label="Icons" className="flex min-w-0 flex-1 flex-col gap-3 md:gap-0">
       {/* Phones: "1,576 icons · Linear" plus the categories sheet. */}
       <div className="flex items-center justify-between gap-3 md:hidden">
         <p className="text-[13px] font-medium text-muted-foreground" aria-live="polite">
@@ -178,17 +178,6 @@ export function IconGrid({ collection, visible, inspected }: Props) {
         />
       </div>
 
-      <div className="hidden flex-wrap items-center justify-between gap-2 md:flex">
-        <p className="text-sm font-medium text-muted-foreground" aria-live="polite">
-          Showing <strong className="font-semibold text-foreground">{count}</strong>{" "}
-          {adjective}
-          {noun} in {styleLabel}
-        </p>
-        <p className="text-[13px] text-muted-foreground">
-          Click an icon for code and downloads. Shift-click to copy code.
-        </p>
-      </div>
-
       {visible.length === 0 ? (
         <EmptyState
           starredView={activeCategory === "__favorites__" && !filter}
@@ -200,7 +189,7 @@ export function IconGrid({ collection, visible, inspected }: Props) {
       ) : (
         <div
           ref={gridRef}
-          className="grid-fade grid grid-cols-4 border-t border-l border-border sm:grid-cols-[repeat(auto-fill,minmax(112px,1fr))]"
+          className="grid-fade grid grid-cols-4 border-t border-l border-border sm:grid-cols-[repeat(auto-fill,minmax(112px,1fr))] md:border-t-0 md:border-l-0"
         >
           {visible.map((item, i) => (
             <IconCard

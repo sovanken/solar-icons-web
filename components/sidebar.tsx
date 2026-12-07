@@ -58,10 +58,10 @@ export function Sidebar({ categories, order, total }: Props) {
   return (
     <nav
       aria-label="Categories"
-      className="sticky top-[132px] hidden max-h-[calc(100vh-148px)] w-[180px] shrink-0 flex-col gap-0.5 overflow-y-auto pb-4 md:flex xl:w-[200px]"
+      className="sticky top-[65px] hidden h-[calc(100vh-65px)] w-[220px] shrink-0 flex-col gap-0.5 overflow-y-auto border-r border-border py-5 pr-4 md:flex xl:w-[240px]"
     >
-      <p className="mb-3 ml-4 text-[11px] leading-none font-semibold tracking-[0.1em] text-muted-foreground/80 uppercase">
-        Categories
+      <p className="mb-3 ml-4 text-[15px] leading-none font-semibold text-foreground">
+        Category
       </p>
 
       <CatButton

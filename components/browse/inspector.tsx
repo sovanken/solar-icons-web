@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "@iconify/react";
 import { Dialog } from "@base-ui/react/dialog";
+import { useTheme } from "next-themes";
 import { toast } from "sonner";
 import { STYLES, STYLE_MAP, PREFIX } from "@/lib/libraries";
 import { fetchIconSvg } from "@/lib/iconify";
@@ -79,7 +80,11 @@ function useInspector(target: SelectedIcon | null, items: VisibleItem[]) {
   }
 
   const [size, setSize] = useState(48);
-  const [color, setColor] = useState<string>(SWATCHES[0].hex);
+  // Until a swatch is picked, the colour follows the theme: navy on the
+  // light site, light navy on the dark one, so the preview reads on both.
+  const { resolvedTheme } = useTheme();
+  const [pickedColor, setColor] = useState<string | null>(null);
+  const color = pickedColor ?? (resolvedTheme === "dark" ? SWATCHES[1].hex : SWATCHES[0].hex);
   const [withExtras, setWithExtras] = useState(true);
   const [tab, setTab] = useState<Tab>("flutter");
   const [rasterSize, setRasterSize] = useState<number>(RASTER_DEFAULT);
@@ -306,6 +311,8 @@ export function InspectorDialog({ selected, onClose, items, visible, onNavigate 
                     </div>
                   </div>
                   <div className="flex shrink-0 items-center gap-0.5">
+                    <FavoriteButton s={s} />
+                    <div aria-hidden="true" className="mx-1.5 h-5 w-px bg-panel-border" />
                     <button
                       type="button"
                       onClick={() => prev && onNavigate(prev)}
@@ -418,7 +425,7 @@ export function InspectorSheet({ selected, onClose, items }: SheetProps) {
           {selected && (
             <div className="flex flex-col gap-4 overflow-y-auto px-5 pt-2 pb-6 [&>*]:shrink-0">
               <div className="flex items-center gap-4">
-                <PreviewTile s={s} className="h-[72px] w-[72px] shrink-0 rounded-2xl" iconSize={40} compact />
+                <PreviewTile s={s} className="h-[72px] w-[72px] shrink-0 rounded-2xl" iconSize={40} />
                 <div className="flex min-w-0 flex-1 flex-col gap-1.5">
                   <Dialog.Title className="truncate font-heading text-[22px] leading-none font-semibold">
                     {s.base}
@@ -558,13 +565,11 @@ function PreviewTile({
   s,
   className,
   iconSize,
-  compact,
   keyline,
 }: {
   s: InspectorState;
   className?: string;
   iconSize: number;
-  compact?: boolean;
   keyline?: boolean;
 }) {
   const light = isDark(s.color);
@@ -584,21 +589,6 @@ function PreviewTile({
         className={keyline ? "absolute inset-[6%] h-[88%] w-[88%]" : "relative"}
         style={keyline ? { color: s.color } : { color: s.color, width: iconSize, height: iconSize }}
       />
-      {!compact && (
-        <>
-          <span
-            className={cn(
-              "absolute bottom-2.5 left-3 font-mono text-[11px]",
-              light ? "text-panel" : "text-panel-muted",
-            )}
-          >
-            {s.category} · {s.activeStyle.label}
-          </span>
-          <div className="absolute top-2.5 right-2.5">
-            <FavoriteButton s={s} onLight={light} />
-          </div>
-        </>
-      )}
     </div>
   );
 }

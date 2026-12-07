@@ -39,10 +39,19 @@ export function AppShell() {
       <UrlSync />
       <TopNav />
       <h1 className="sr-only">Solar icons for Flutter: search by name or meaning</h1>
-      <StyleBar />
+      {/* Two columns, as in the reference: the category list on the left,
+          divided by a full-height line from the toolbar and the grid. */}
+      <div className="page-container flex flex-1 items-stretch">
+        {collection ? (
+          <Sidebar categories={collection.categories} order={collection.order} total={collection.total} />
+        ) : (
+          <SidebarSkeleton />
+        )}
 
-      <main className="page-container flex flex-1 items-start gap-6 pt-4 pb-14 sm:pt-6 xl:gap-8">
-        {error ? (
+        <div className="flex min-w-0 flex-1 flex-col">
+          <StyleBar />
+          <main className="flex flex-1 flex-col pt-3 pb-14 md:pt-0">
+            {error ? (
           <div className="grid flex-1 place-items-center rounded-2xl border border-dashed border-border py-24">
             <div className="max-w-md px-6 text-center">
               <Icon
@@ -61,22 +70,14 @@ export function AppShell() {
               </button>
             </div>
           </div>
-        ) : collection ? (
-          <>
-            <Sidebar categories={collection.categories} order={collection.order} total={collection.total} />
-            <IconGrid
-              collection={collection}
-              visible={visible}
-              inspected={selected?.base ?? null}
-            />
-          </>
-        ) : (
-          <>
-            <SidebarSkeleton />
-            <SkeletonGrid />
-          </>
-        )}
-      </main>
+            ) : collection ? (
+              <IconGrid collection={collection} visible={visible} inspected={selected?.base ?? null} />
+            ) : (
+              <SkeletonGrid />
+            )}
+          </main>
+        </div>
+      </div>
 
       {collection && <CommandMenu categories={collection.categories} order={collection.order} />}
       {wide ? (

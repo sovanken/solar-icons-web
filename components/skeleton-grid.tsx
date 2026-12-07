@@ -7,12 +7,12 @@
  */
 export function SkeletonGrid({ count = 20 }: { count?: number }) {
   return (
-    <div className="flex min-w-0 flex-1 flex-col gap-3 sm:gap-4" aria-busy="true" aria-label="Loading icons">
-      <div className="flex items-center justify-between">
+    <div className="flex min-w-0 flex-1 flex-col gap-3 md:gap-0" aria-busy="true" aria-label="Loading icons">
+      <div className="flex items-center justify-between md:hidden">
         <div className="skeleton h-3.5 w-48 rounded" />
         <div className="skeleton hidden h-3.5 w-64 rounded md:block" />
       </div>
-      <div className="grid grid-cols-4 border-t border-l border-border sm:grid-cols-[repeat(auto-fill,minmax(112px,1fr))]">
+      <div className="grid grid-cols-4 border-t border-l border-border sm:grid-cols-[repeat(auto-fill,minmax(112px,1fr))] md:border-t-0 md:border-l-0">
         {Array.from({ length: count }).map((_, i) => (
           <div
             key={i}
@@ -28,7 +28,7 @@ export function SkeletonGrid({ count = 20 }: { count?: number }) {
 
 export function SidebarSkeleton() {
   return (
-    <div className="hidden w-[180px] shrink-0 flex-col gap-0.5 md:flex xl:w-[200px]" aria-hidden="true">
+    <div className="sticky top-[65px] hidden h-[calc(100vh-65px)] w-[220px] shrink-0 flex-col gap-0.5 border-r border-border py-5 pr-4 md:flex xl:w-[240px]" aria-hidden="true">
       <div className="skeleton mb-3 ml-3 h-3 w-24 rounded" />
       {Array.from({ length: 12 }).map((_, i) => (
         <div key={i} className="flex h-10 items-center px-3">

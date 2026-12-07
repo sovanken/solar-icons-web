@@ -9,7 +9,7 @@ import { StyleChips } from "./style-chips";
 export function StyleBar() {
   return (
     <div className="sticky top-[65px] z-20 border-b border-border bg-background">
-      <div className="page-container flex flex-col gap-2 py-2 sm:flex-row sm:items-center sm:gap-4">
+      <div className="flex flex-col gap-2 py-2 sm:flex-row sm:items-center sm:gap-4 md:pl-5">
         <SearchField />
         <div aria-hidden="true" className="hidden h-6 w-px shrink-0 bg-border sm:block" />
         <div className="min-w-0 sm:shrink-0">
