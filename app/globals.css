@@ -182,6 +182,10 @@
     font-family: var(--font-heading);
     letter-spacing: -0.02em;
   }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklab, var(--muted-foreground) 35%, transparent) transparent;
+  }
   html {
     @apply font-sans;
     font-feature-settings: "cv11", "ss01";

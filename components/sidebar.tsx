@@ -66,9 +66,9 @@ export function Sidebar({ categories, order, total }: Props) {
   return (
     <nav
       aria-label="Categories"
-      className="sticky top-[148px] hidden max-h-[calc(100vh-164px)] w-[180px] shrink-0 flex-col gap-0.5 overflow-y-auto pb-4 md:flex xl:w-[200px]"
+      className="sticky top-[132px] hidden max-h-[calc(100vh-148px)] w-[180px] shrink-0 flex-col gap-0.5 overflow-y-auto pb-4 md:flex xl:w-[200px]"
     >
-      <p className="mb-2 ml-3 text-xs leading-none font-semibold tracking-[0.08em] text-muted-foreground uppercase">
+      <p className="mb-3 ml-4 text-[11px] leading-none font-semibold tracking-[0.1em] text-muted-foreground/80 uppercase">
         Categories
       </p>
 
@@ -95,7 +95,7 @@ export function Sidebar({ categories, order, total }: Props) {
         count={matches ? matches.starred : favorites.size}
       />
 
-      <div role="presentation" className="mx-3 my-2 h-px bg-border" />
+      <div role="presentation" className="my-3 ml-4 h-px bg-border" />
 
       {shown.map((cat) => (
         <CatButton
@@ -120,8 +120,8 @@ export function Sidebar({ categories, order, total }: Props) {
           onClick={() => setExpanded((v) => !v)}
           aria-expanded={expanded}
           className={cn(
-            "flex h-10 w-full items-center rounded-[10px] px-3 text-left text-sm font-medium text-foreground",
-            "transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+            "mt-1 flex h-9 w-full items-center gap-1.5 rounded-md pl-4 text-left text-[13px] font-medium text-brand-text",
+            "transition-colors hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
           )}
         >
           {expanded ? "Show fewer" : "Show all categories"}
@@ -152,9 +152,12 @@ function CatButton({
       onClick={onClick}
       aria-current={active ? "true" : undefined}
       className={cn(
-        "group flex h-10 w-full shrink-0 items-center justify-between gap-2 rounded-[10px] px-3 text-left text-sm",
+        "group relative flex h-9 w-full shrink-0 items-center justify-between gap-2 rounded-md pl-4 pr-2 text-left text-sm",
         "transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-        active ? "bg-accent font-semibold text-foreground" : "font-medium text-foreground hover:bg-accent",
+        "before:absolute before:inset-y-2 before:left-0 before:w-[3px] before:rounded-full before:transition-colors",
+        active
+          ? "font-semibold text-foreground before:bg-brand"
+          : "font-normal text-muted-foreground before:bg-transparent hover:text-foreground",
       )}
     >
       <span className="flex min-w-0 items-center gap-2">

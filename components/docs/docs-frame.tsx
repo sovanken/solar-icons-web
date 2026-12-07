@@ -42,7 +42,7 @@ function SectionNav({
         <div key={g.label} className="flex flex-col gap-0.5">
           <p
             className={cn(
-              "mb-1.5 ml-3 text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground",
+              "mb-2 ml-4 text-[11px] font-semibold uppercase tracking-[0.1em] text-muted-foreground/80",
               gi === 0 ? "mt-0" : "mt-5",
             )}
           >
@@ -57,11 +57,12 @@ function SectionNav({
                 onClick={onNavigate}
                 aria-current={active ? "location" : undefined}
                 className={cn(
-                  "flex min-h-9 items-center rounded-lg px-3 py-1.5 text-sm transition-colors",
+                  "relative flex min-h-9 items-center rounded-md py-1.5 pl-4 pr-2 text-sm transition-colors",
                   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  "before:absolute before:inset-y-2 before:left-0 before:w-[3px] before:rounded-full before:transition-colors",
                   active
-                    ? "bg-brand-soft font-semibold text-brand-text"
-                    : "font-medium text-foreground hover:bg-accent",
+                    ? "font-semibold text-foreground before:bg-brand"
+                    : "font-normal text-muted-foreground before:bg-transparent hover:text-foreground",
                 )}
               >
                 {s.label}
@@ -81,7 +82,7 @@ function MobileSections({ activeSection }: { activeSection: string }) {
     "Introduction";
 
   return (
-    <div className="sticky top-16 z-20 border-b border-border bg-background/90 backdrop-blur-xl lg:hidden">
+    <div className="sticky top-16 z-20 border-b border-border bg-background lg:hidden">
       <div className="page-container">
         <button
           type="button"

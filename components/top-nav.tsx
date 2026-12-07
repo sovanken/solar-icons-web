@@ -2,12 +2,13 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { Icon } from "@iconify/react";
 import { BrandLogo } from "@/components/brand-logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
+import { useStore } from "@/lib/store";
 import { PUB_URL, REPO_URL } from "@/lib/site-stats";
 
 const LINKS = [
@@ -28,11 +29,36 @@ function isActive(pathname: string, href: string) {
 export function TopNav({ className }: { className?: string }) {
   const pathname = usePathname() ?? "/";
   const [open, setOpen] = useState(false);
+  const router = useRouter();
+  const { setCommandOpen } = useStore();
+
+  // The search palette lives on Browse (it needs the icon catalog). From
+  // another page, go there and open it; the store survives the navigation.
+  const openSearch = () => {
+    if (pathname !== "/") router.push("/");
+    setCommandOpen(true);
+  };
+
+  const searchButton = (extra?: string) => (
+    <button
+      type="button"
+      onClick={openSearch}
+      aria-label="Search icons (Ctrl+K)"
+      title="Search icons (Ctrl+K)"
+      className={cn(
+        "inline-flex h-9 w-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:text-foreground",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        extra,
+      )}
+    >
+      <Icon icon="solar:magnifier-linear" className="h-5 w-5" />
+    </button>
+  );
 
   return (
     <header
       className={cn(
-        "sticky top-0 z-30 shrink-0 border-b border-border bg-background/85 backdrop-blur-xl",
+        "sticky top-0 z-30 shrink-0 border-b border-border bg-background",
         className,
       )}
     >
@@ -45,7 +71,7 @@ export function TopNav({ className }: { className?: string }) {
           <BrandLogo />
         </Link>
 
-        <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
+        <nav aria-label="Main" className="hidden items-center gap-7 md:flex">
           {LINKS.map((l) => {
             const active = isActive(pathname, l.href);
             return (
@@ -54,20 +80,22 @@ export function TopNav({ className }: { className?: string }) {
                 href={l.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "rounded-full px-3.5 py-2 text-sm font-medium transition-colors",
+                  "rounded-md py-1 text-[15px] transition-colors",
                   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                   active
-                    ? "bg-surface-active text-background"
-                    : "text-foreground/80 hover:bg-accent hover:text-foreground",
+                    ? "font-semibold text-foreground"
+                    : "font-medium text-muted-foreground hover:text-foreground",
                 )}
               >
                 {l.label}
               </Link>
             );
           })}
+          {searchButton("-ml-2")}
         </nav>
 
         <div className="flex items-center gap-2 justify-self-end">
+          {searchButton("md:hidden")}
           <ThemeToggle />
           <a
             href={PUB_URL}

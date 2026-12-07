@@ -246,7 +246,7 @@ export function InspectorPanel({ target, previewOnly, items }: PanelProps) {
     <aside
       aria-label="Icon inspector"
       className={cn(
-        "sticky top-[148px] flex max-h-[calc(100vh-164px)] w-[320px] shrink-0 flex-col gap-5 overflow-y-auto [&>*]:shrink-0 rounded-[20px] bg-panel p-6 text-panel-foreground xl:w-[360px]",
+        "sticky top-[132px] flex max-h-[calc(100vh-148px)] w-[320px] shrink-0 flex-col gap-5 overflow-y-auto [&>*]:shrink-0 rounded-[20px] bg-panel p-6 text-panel-foreground xl:w-[360px]",
         "[scrollbar-color:var(--panel-border)_transparent]",
       )}
     >

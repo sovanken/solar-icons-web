@@ -30,11 +30,11 @@ export function StyleBar() {
       <div ref={sentinel} aria-hidden="true" className="h-px" />
       <div
         className={cn(
-          "sticky top-16 z-20 border-b bg-background/90 backdrop-blur-xl transition-colors",
+          "sticky top-16 z-20 border-b bg-background transition-colors duration-200",
           stuck ? "border-border" : "border-transparent",
         )}
       >
-        <div className="page-container py-3">
+        <div className="page-container py-2.5">
           <StyleChips />
         </div>
       </div>
