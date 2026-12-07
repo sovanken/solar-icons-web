@@ -43,11 +43,11 @@ export function SetupTabs({ options }: { options: SetupOption[] }) {
             aria-controls={`${base}-panel`}
             onClick={() => setActive(i)}
             className={cn(
-              "h-10 shrink-0 whitespace-nowrap rounded-full px-4 text-sm font-medium transition-colors",
+              "h-9 shrink-0 whitespace-nowrap rounded-lg border px-4 text-sm font-medium transition-colors",
               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
               i === active
-                ? "bg-surface-active text-background"
-                : "border border-border bg-card text-foreground hover:bg-accent",
+                ? "border-surface-active bg-surface-active text-background"
+                : "border-border bg-muted text-foreground hover:bg-card",
             )}
           >
             {o.label}

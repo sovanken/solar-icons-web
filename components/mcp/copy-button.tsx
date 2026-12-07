@@ -42,7 +42,7 @@ export function CopyButton({
         "inline-flex shrink-0 items-center justify-center gap-1.5 font-semibold transition-[filter,background-color]",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
         variant === "solid"
-          ? "h-10 rounded-xl bg-brand px-4 text-sm text-brand-foreground hover:brightness-110"
+          ? "h-9 rounded-lg bg-brand px-4 text-sm font-medium text-brand-foreground hover:brightness-110"
           : "h-8 rounded-lg border border-panel-border px-3 text-xs text-panel-foreground hover:bg-panel-raised",
         className,
       )}

@@ -163,7 +163,7 @@ export default function McpPage() {
 
             <div className="space-y-3">
               <Label id="server-url">Server URL</Label>
-              <div className="flex items-center gap-3 rounded-2xl border border-foreground/80 bg-card py-2 pl-4 pr-2">
+              <div className="flex items-center gap-3 rounded-xl border border-border bg-card py-2 pl-4 pr-2">
                 <code
                   aria-labelledby="server-url"
                   className="min-w-0 flex-1 break-all font-mono text-sm"

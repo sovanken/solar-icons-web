@@ -25,7 +25,7 @@ export function StyleChips() {
             onClick={() => setViewStyle(style.id)}
             aria-pressed={active}
             className={cn(
-              "inline-flex h-9 shrink-0 items-center rounded-lg border px-4 text-sm font-medium whitespace-nowrap",
+              "inline-flex h-8 shrink-0 items-center rounded-lg border px-3 text-[13px] font-medium whitespace-nowrap sm:h-9 sm:px-4 sm:text-sm",
               "transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
               active
                 ? "border-surface-active bg-surface-active text-background"

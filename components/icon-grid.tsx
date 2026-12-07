@@ -189,7 +189,7 @@ export function IconGrid({ collection, visible, inspected }: Props) {
       ) : (
         <div
           ref={gridRef}
-          className="grid-fade grid grid-cols-4 border-t border-l border-border sm:grid-cols-[repeat(auto-fill,minmax(112px,1fr))] md:border-t-0 md:border-l-0"
+          className="grid-fade grid grid-cols-4 border-t border-border sm:grid-cols-[repeat(auto-fill,minmax(112px,1fr))] md:border-t-0 max-md:-mx-4 sm:max-md:-mx-8 max-sm:[&>*:nth-child(4n)]:border-r-0"
         >
           {visible.map((item, i) => (
             <IconCard

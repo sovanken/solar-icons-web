@@ -43,7 +43,7 @@ export function MobileNav({ categories, order, total }: Props) {
       <SheetTrigger
         aria-label={`Categories: ${activeLabel}`}
         className={cn(
-          "inline-flex h-9 max-w-[55%] shrink-0 items-center gap-1.5 rounded-full border border-border bg-card pr-2.5 pl-3.5 text-[13px] font-medium",
+          "inline-flex h-8 max-w-[55%] shrink-0 items-center gap-1.5 rounded-lg border border-border bg-muted pr-2 pl-3 text-[13px] font-medium",
           "transition-colors hover:border-foreground",
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
         )}
@@ -53,11 +53,11 @@ export function MobileNav({ categories, order, total }: Props) {
       </SheetTrigger>
       <SheetContent side="left" className="flex w-[300px] flex-col gap-0 bg-background p-0">
         <SheetHeader className="border-b border-border px-5 py-4">
-          <SheetTitle className="text-xs font-semibold tracking-[0.08em] text-muted-foreground uppercase">
-            Categories
+          <SheetTitle className="text-[15px] font-semibold text-foreground">
+            Category
           </SheetTitle>
         </SheetHeader>
-        <div className="flex-1 space-y-0.5 overflow-y-auto p-3">
+        <div className="flex-1 space-y-0.5 overflow-y-auto py-3 pr-4 pl-5">
           <MobileItem
             active={activeCategory === "__all__"}
             onClick={() => pick("__all__")}
@@ -77,7 +77,7 @@ export function MobileNav({ categories, order, total }: Props) {
             count={favorites.size}
           />
 
-          <div className="mx-3 my-2 h-px bg-border" role="presentation" />
+          <div className="my-3 ml-4 h-px shrink-0 bg-border" role="presentation" />
 
           {order.map((cat) => (
             <MobileItem
@@ -111,13 +111,14 @@ function MobileItem({
       onClick={onClick}
       aria-current={active ? "true" : undefined}
       className={cn(
-        "flex h-11 w-full items-center justify-between gap-2 rounded-[10px] px-3 text-left text-[15px] transition-colors",
+        "relative flex h-11 w-full items-center justify-between gap-2 rounded-md pr-1 pl-4 text-left text-[15px] transition-colors",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-        active ? "bg-accent font-semibold" : "font-medium hover:bg-accent",
+        "before:absolute before:inset-y-3 before:left-0 before:w-[3px] before:rounded-full",
+        active ? "font-semibold text-foreground before:bg-brand" : "font-normal text-muted-foreground before:bg-transparent",
       )}
     >
       <span className="truncate">{label}</span>
-      <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
+      <span className={cn("shrink-0 text-xs tabular-nums", active ? "text-foreground" : "text-muted-foreground/70")}>
         {count.toLocaleString("en-US")}
       </span>
     </button>

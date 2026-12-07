@@ -12,7 +12,7 @@ export function SkeletonGrid({ count = 20 }: { count?: number }) {
         <div className="skeleton h-3.5 w-48 rounded" />
         <div className="skeleton hidden h-3.5 w-64 rounded md:block" />
       </div>
-      <div className="grid grid-cols-4 border-t border-l border-border sm:grid-cols-[repeat(auto-fill,minmax(112px,1fr))] md:border-t-0 md:border-l-0">
+      <div className="grid grid-cols-4 border-t border-border sm:grid-cols-[repeat(auto-fill,minmax(112px,1fr))] md:border-t-0 max-md:-mx-4 sm:max-md:-mx-8 max-sm:[&>*:nth-child(4n)]:border-r-0">
         {Array.from({ length: count }).map((_, i) => (
           <div
             key={i}

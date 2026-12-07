@@ -84,7 +84,7 @@ export function Sidebar({ categories, order, total }: Props) {
         count={matches ? matches.starred : favorites.size}
       />
 
-      <div role="presentation" className="my-3 ml-4 h-px bg-border" />
+      <div role="presentation" className="my-3 ml-4 h-px shrink-0 bg-border" />
 
       {shown.map((cat) => (
         <CatButton

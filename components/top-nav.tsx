@@ -135,10 +135,11 @@ export function TopNav({ className }: { className?: string }) {
                       isActive(pathname, l.href) ? "page" : undefined
                     }
                     className={cn(
-                      "rounded-xl px-3 py-2.5 text-[15px] font-medium",
+                      "relative rounded-md py-2.5 pl-4 text-[15px]",
+                      "before:absolute before:inset-y-3 before:left-0 before:w-[3px] before:rounded-full",
                       isActive(pathname, l.href)
-                        ? "bg-accent"
-                        : "hover:bg-accent",
+                        ? "font-semibold text-foreground before:bg-brand"
+                        : "font-normal text-muted-foreground before:bg-transparent",
                     )}
                   >
                     {l.label}
@@ -148,7 +149,7 @@ export function TopNav({ className }: { className?: string }) {
                   href={PUB_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-3 inline-flex h-11 items-center justify-center rounded-full bg-brand text-sm font-semibold text-brand-foreground"
+                  className="mt-4 inline-flex h-10 items-center justify-center rounded-lg bg-brand text-sm font-medium text-brand-foreground"
                 >
                   Get the package
                 </a>
@@ -156,7 +157,7 @@ export function TopNav({ className }: { className?: string }) {
                   href={REPO_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex h-11 items-center justify-center rounded-full border border-border text-sm font-medium"
+                  className="inline-flex h-10 items-center justify-center rounded-lg border border-border bg-card text-sm font-medium"
                 >
                   GitHub
                 </a>
