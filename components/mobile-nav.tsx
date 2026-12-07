@@ -1,13 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { Icon } from "@iconify/react";
 import { cn } from "@/lib/utils";
 import { useStore } from "@/lib/store";
 import { LATEST_RELEASE, NEW_ICON_NAMES } from "@/lib/whats-new";
 import { useFavorites } from "@/lib/favorites";
-import { CATEGORY_ICONS, FALLBACK_CATEGORY_ICON } from "@/lib/categories";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 
 interface Props {
@@ -16,6 +14,11 @@ interface Props {
   total: number;
 }
 
+/**
+ * Categories on phones and tablets, where the sidebar is hidden: a pill that
+ * names the active category and opens the full list in a sheet. Without it a
+ * phone landing on ?category=Devices had no way back to All icons.
+ */
 export function MobileNav({ categories, order, total }: Props) {
   const { activeCategory, setActiveCategory } = useStore();
   const { favorites } = useFavorites();
@@ -26,74 +29,65 @@ export function MobileNav({ categories, order, total }: Props) {
     setOpen(false);
   };
 
+  const activeLabel =
+    activeCategory === "__all__"
+      ? "All icons"
+      : activeCategory === "__new__"
+        ? `New in ${LATEST_RELEASE.version}`
+        : activeCategory === "__favorites__"
+          ? "Starred"
+          : activeCategory;
+
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger
-        aria-label="Browse categories"
-        title="Categories"
+        aria-label={`Categories: ${activeLabel}`}
         className={cn(
-          // Mobile only — the desktop sidebar covers this above md.
-          "md:hidden inline-flex h-9 w-9 items-center justify-center rounded-md",
-          "border border-border bg-background text-foreground",
-          "hover:bg-muted transition-colors",
-          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1",
+          "inline-flex h-8 max-w-[55%] shrink-0 items-center gap-1.5 rounded-lg border border-border bg-muted pr-2 pl-3 text-[13px] font-medium",
+          "transition-colors hover:border-foreground",
+          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
         )}
       >
-        <Icon icon="solar:widget-5-bold-duotone" className="h-4 w-4" />
+        <span className="truncate">{activeLabel}</span>
+        <Icon icon="solar:alt-arrow-down-linear" aria-hidden="true" className="h-4 w-4 shrink-0" />
       </SheetTrigger>
-      <SheetContent side="left" className="w-72 p-0 flex flex-col">
-        <SheetHeader className="border-b border-border/60 p-4">
-          <SheetTitle className="text-sm font-semibold">Categories</SheetTitle>
+      <SheetContent side="left" className="flex w-[300px] flex-col gap-0 bg-background p-0">
+        <SheetHeader className="border-b border-border px-5 py-4">
+          <SheetTitle className="text-[15px] font-semibold text-foreground">
+            Category
+          </SheetTitle>
         </SheetHeader>
-        <div className="flex-1 overflow-y-auto p-3 space-y-0.5">
+        <div className="flex-1 space-y-0.5 overflow-y-auto py-3 pr-4 pl-5">
           <MobileItem
             active={activeCategory === "__all__"}
             onClick={() => pick("__all__")}
-            icon="solar:widget-5-bold-duotone"
-            label="All Icons"
+            label="All icons"
             count={total}
           />
           <MobileItem
             active={activeCategory === "__new__"}
             onClick={() => pick("__new__")}
-            icon="solar:stars-bold-duotone"
             label={`New in ${LATEST_RELEASE.version}`}
             count={NEW_ICON_NAMES.length}
           />
-          {/* Starred was reachable only from the desktop sidebar, so phone
-              users could star icons and never get back to them. */}
           <MobileItem
             active={activeCategory === "__favorites__"}
             onClick={() => pick("__favorites__")}
-            icon="solar:star-bold-duotone"
             label="Starred"
             count={favorites.size}
           />
 
-          <div className="mx-1 my-2 h-px bg-border/60" role="presentation" />
+          <div className="my-3 ml-4 h-px shrink-0 bg-border" role="presentation" />
 
           {order.map((cat) => (
             <MobileItem
               key={cat}
               active={activeCategory === cat}
               onClick={() => pick(cat)}
-              icon={CATEGORY_ICONS[cat] ?? FALLBACK_CATEGORY_ICON}
               label={cat}
               count={categories[cat].length}
             />
           ))}
-        </div>
-        {/* The header drops its MCP link on phones to make room. */}
-        <div className="border-t border-border/60 p-3">
-          <Link
-            href="/mcp"
-            onClick={() => setOpen(false)}
-            className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm text-muted-foreground hover:bg-muted hover:text-foreground transition-all"
-          >
-            <Icon icon="solar:magic-wand-bold-duotone" className="h-5 w-5 shrink-0" />
-            <span className="flex-1 text-left">MCP for AI tools</span>
-            <Icon icon="solar:alt-arrow-right-linear" className="h-4 w-4 shrink-0" />
-          </Link>
         </div>
       </SheetContent>
     </Sheet>
@@ -103,37 +97,29 @@ export function MobileNav({ categories, order, total }: Props) {
 function MobileItem({
   active,
   onClick,
-  icon,
   label,
   count,
 }: {
   active: boolean;
   onClick: () => void;
-  icon: string;
   label: string;
   count: number;
 }) {
   return (
     <button
+      type="button"
       onClick={onClick}
+      aria-current={active ? "true" : undefined}
       className={cn(
-        "flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm transition-all",
-        active
-          ? "bg-foreground text-background font-medium"
-          : "text-muted-foreground hover:bg-muted hover:text-foreground",
+        "relative flex h-11 w-full items-center justify-between gap-2 rounded-md pr-1 pl-4 text-left text-[15px] transition-colors",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        "before:absolute before:inset-y-3 before:left-0 before:w-[3px] before:rounded-full",
+        active ? "font-semibold text-foreground before:bg-brand" : "font-normal text-muted-foreground before:bg-transparent",
       )}
     >
-      <Icon icon={icon} className="h-5 w-5 shrink-0" />
-      <span className="flex-1 text-left truncate">{label}</span>
-      <span
-        className={cn(
-          "shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold min-w-[28px] text-center tabular-nums",
-          active
-            ? "bg-background/20 text-background"
-            : "bg-muted-foreground/10 text-muted-foreground",
-        )}
-      >
-        {count.toLocaleString()}
+      <span className="truncate">{label}</span>
+      <span className={cn("shrink-0 text-xs tabular-nums", active ? "text-foreground" : "text-muted-foreground/70")}>
+        {count.toLocaleString("en-US")}
       </span>
     </button>
   );

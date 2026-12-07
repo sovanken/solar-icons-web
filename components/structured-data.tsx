@@ -1,6 +1,13 @@
 // JSON-LD structured data for search engines. Renders inside <head>.
 // Uses the schema.org SoftwareApplication + WebSite vocabularies so
 // Google, Bing, and social crawlers can display richer results.
+import {
+  ICON_COUNT_LABEL,
+  LICENSE_SHORT,
+  PACKAGE_VERSION,
+  PUB_URL,
+  STYLE_COUNT,
+} from "@/lib/site-stats";
 
 const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL ?? "https://solar-icons-web.vercel.app";
@@ -9,14 +16,13 @@ export function StructuredData() {
   const softwareApplication = {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
-    name: "Solar Iconkit",
+    name: "solar_iconkit",
     applicationCategory: "DeveloperApplication",
     operatingSystem: "Android, iOS, macOS, Windows, Linux, Web",
-    description:
-      "A Flutter package that bundles the entire Solar icon set — 1,576 icons across 6 native styles behind a single type-safe SolarIcon widget. MIT-licensed, works offline.",
+    description: `A Flutter package that bundles the Solar icon set: ${ICON_COUNT_LABEL} icons in ${STYLE_COUNT} native styles behind one type-safe SolarIcon widget. Works offline. ${LICENSE_SHORT}.`,
     url: SITE_URL,
-    downloadUrl: "https://pub.dev/packages/solar_iconkit",
-    softwareVersion: "2.1.0",
+    downloadUrl: PUB_URL,
+    softwareVersion: PACKAGE_VERSION,
     author: {
       "@type": "Person",
       name: "sovanken",
@@ -27,7 +33,7 @@ export function StructuredData() {
       price: "0",
       priceCurrency: "USD",
     },
-    aggregateRating: undefined,
+    // The package code. The icons themselves are CC BY 4.0 (480 Design).
     license: "https://opensource.org/licenses/MIT",
     keywords:
       "flutter, dart, icons, svg, iconography, solar icons, flutter package",
@@ -36,10 +42,9 @@ export function StructuredData() {
   const website = {
     "@context": "https://schema.org",
     "@type": "WebSite",
-    name: "Solar Iconkit — Icon Browser",
+    name: "solar_iconkit — Icon Browser",
     url: SITE_URL,
-    description:
-      "Interactive browser for the Solar icon set. Search 1,576 icons across 6 native styles and copy Flutter widget code.",
+    description: `Browse the Solar icon set. Search ${ICON_COUNT_LABEL} icons in ${STYLE_COUNT} native styles and copy Flutter widget code.`,
     publisher: {
       "@type": "Person",
       name: "sovanken",

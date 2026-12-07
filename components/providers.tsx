@@ -8,7 +8,7 @@ import { IconPreload } from "@/components/icon-preload";
 
 export function Providers({ children }: { children: React.ReactNode }) {
   return (
-    <ThemeProvider attribute="class" defaultTheme="dark" enableSystem disableTransitionOnChange>
+    <ThemeProvider attribute="class" defaultTheme="light" enableSystem disableTransitionOnChange>
       <TooltipProvider delay={200}>
         <StoreProvider>
           <IconPreload />
