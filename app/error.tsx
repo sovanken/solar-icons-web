@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import Link from "next/link";
 import { Icon } from "@iconify/react";
+import { TopNav } from "@/components/top-nav";
 
 export default function GlobalError({
   error,
@@ -17,37 +18,40 @@ export default function GlobalError({
   }, [error]);
 
   return (
-    <div className="min-h-screen grid place-items-center px-6 py-24">
-      <div className="max-w-md text-center">
-        <Icon
-          icon="solar:danger-triangle-bold-duotone"
-          className="mx-auto mb-4 h-16 w-16 text-red-500"
-        />
-        <h1 className="text-2xl font-bold tracking-tight">Something went wrong</h1>
-        <p className="mt-2 text-sm text-muted-foreground break-all">
-          {error.message || "An unexpected error occurred."}
-        </p>
-        {error.digest && (
-          <p className="mt-1 text-[11px] text-muted-foreground/70 font-mono">
-            digest: {error.digest}
+    <div className="flex min-h-screen flex-col bg-background">
+      <TopNav />
+      <main className="grid flex-1 place-items-center px-6 py-20">
+        <div className="max-w-md text-center">
+          <div className="mx-auto mb-6 grid h-20 w-20 place-items-center rounded-3xl bg-destructive/10 text-destructive">
+            <Icon icon="solar:danger-triangle-linear" width={40} height={40} aria-hidden />
+          </div>
+          <h1 className="text-4xl font-bold tracking-tight">Something went wrong</h1>
+          <p className="mt-3 break-words text-[15px] leading-relaxed text-muted-foreground">
+            {error.message || "An unexpected error occurred."}
           </p>
-        )}
-        <div className="mt-6 flex items-center justify-center gap-2">
-          <button
-            onClick={reset}
-            className="inline-flex items-center gap-2 rounded-full bg-foreground text-background px-4 py-2 text-sm font-medium hover:opacity-90 transition-opacity"
-          >
-            <Icon icon="solar:refresh-bold-duotone" width={16} height={16} />
-            Try again
-          </button>
-          <Link
-            href="/"
-            className="inline-flex items-center gap-2 rounded-full border border-border bg-background px-4 py-2 text-sm font-medium hover:bg-muted transition-colors"
-          >
-            Go home
-          </Link>
+          {error.digest && (
+            <p className="mt-2 font-mono text-xs text-muted-foreground">
+              digest: {error.digest}
+            </p>
+          )}
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-2">
+            <button
+              type="button"
+              onClick={reset}
+              className="inline-flex h-11 items-center gap-2 rounded-full bg-brand px-5 text-sm font-semibold text-brand-foreground transition-[filter] hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <Icon icon="solar:refresh-linear" width={16} height={16} aria-hidden />
+              Try again
+            </button>
+            <Link
+              href="/"
+              className="inline-flex h-11 items-center gap-2 rounded-full border border-border bg-card px-5 text-sm font-medium transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              Go home
+            </Link>
+          </div>
         </div>
-      </div>
+      </main>
     </div>
   );
 }
