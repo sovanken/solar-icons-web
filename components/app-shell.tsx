@@ -1,74 +1,94 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Icon } from "@iconify/react";
 import { fetchCollection, type CollectionData } from "@/lib/iconify";
-import { SiteHeader } from "@/components/site-header";
+import { useStore } from "@/lib/store";
+import { TopNav } from "@/components/top-nav";
 import { Sidebar } from "@/components/sidebar";
 import { IconGrid } from "@/components/icon-grid";
-import { IconDialog } from "@/components/icon-dialog";
 import { CommandMenu } from "@/components/command-menu";
-import { SkeletonGrid, SidebarSkeleton } from "@/components/skeleton-grid";
-import { AnnouncementBanner } from "@/components/announcement-banner";
+import { SkeletonGrid, SidebarSkeleton, InspectorSkeleton } from "@/components/skeleton-grid";
 import { UrlSync } from "@/components/url-sync";
-import { Icon } from "@iconify/react";
+import { BrowseHero } from "@/components/browse/hero";
+import { InspectorPanel, InspectorSheet } from "@/components/browse/inspector";
+import { useFlatIcons, useVisibleIcons } from "@/components/browse/use-visible-icons";
+import { DESKTOP_QUERY, useMediaQuery } from "@/components/browse/use-media-query";
 
 export function AppShell() {
   const [collection, setCollection] = useState<CollectionData | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const { selected, setSelected } = useStore();
+  const desktop = useMediaQuery(DESKTOP_QUERY);
 
   useEffect(() => {
     let cancelled = false;
     fetchCollection()
-      .then((data) => {
-        if (!cancelled) setCollection(data);
-      })
-      .catch((err) => {
-        if (!cancelled) setError(err.message);
-      });
+      .then((data) => !cancelled && setCollection(data))
+      .catch((err: Error) => !cancelled && setError(err.message));
     return () => {
       cancelled = true;
     };
   }, []);
 
-  const total = collection?.total ?? 0;
+  const flat = useFlatIcons(collection);
+  const visible = useVisibleIcons(collection, flat);
+
+  // With nothing selected, the desktop inspector previews the first result
+  // so the panel is never an empty slab; it does not touch the URL.
+  const inspected = selected ?? (visible[0] ?? null);
 
   return (
-    <div className="flex h-screen flex-col overflow-hidden">
+    <div className="flex min-h-screen flex-col">
       <UrlSync />
-      <AnnouncementBanner />
-      <SiteHeader
-        total={total}
-        categories={collection?.categories ?? {}}
-        order={collection?.order ?? []}
-      />
-      <div className="flex flex-1 min-h-0 overflow-hidden">
+      <TopNav />
+      <BrowseHero />
+
+      <main className="mx-auto flex w-full max-w-[1376px] flex-1 items-start gap-6 px-4 pt-3 pb-14 sm:px-8 sm:pt-2 xl:gap-7">
         {error ? (
-          <div className="flex-1 grid place-items-center py-24">
-            <div className="text-center max-w-md">
+          <div className="grid flex-1 place-items-center rounded-2xl border border-dashed border-border py-24">
+            <div className="max-w-md px-6 text-center">
               <Icon
-                icon="solar:danger-triangle-bold-duotone"
-                className="mx-auto mb-3 h-12 w-12 text-red-500"
+                icon="solar:danger-triangle-linear"
+                aria-hidden="true"
+                className="mx-auto mb-3 h-10 w-10 text-destructive"
               />
-              <p className="text-sm font-medium">Failed to load Solar collection</p>
-              <p className="mt-1 text-xs text-muted-foreground">{error}</p>
+              <p className="text-sm font-semibold">Couldn&apos;t load the Solar collection</p>
+              <p className="mt-1 text-[13px] text-muted-foreground">{error}</p>
+              <button
+                type="button"
+                onClick={() => window.location.reload()}
+                className="mt-4 h-9 rounded-full border border-border bg-card px-4 text-[13px] font-medium hover:border-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                Try again
+              </button>
             </div>
           </div>
         ) : collection ? (
           <>
-            <Sidebar categories={collection.categories} order={collection.order} total={total} />
-            <IconGrid collection={collection} />
+            <Sidebar categories={collection.categories} order={collection.order} total={collection.total} />
+            <IconGrid
+              collection={collection}
+              visible={visible}
+              inspected={selected?.base ?? null}
+            />
+            {desktop && (
+              <InspectorPanel target={inspected} previewOnly={!selected} items={flat} />
+            )}
           </>
         ) : (
           <>
             <SidebarSkeleton />
             <SkeletonGrid />
+            <InspectorSkeleton />
           </>
         )}
-      </div>
-      {collection && (
-        <CommandMenu categories={collection.categories} order={collection.order} />
+      </main>
+
+      {collection && <CommandMenu categories={collection.categories} order={collection.order} />}
+      {!desktop && (
+        <InspectorSheet selected={selected} onClose={() => setSelected(null)} items={flat} />
       )}
-      <IconDialog />
     </div>
   );
 }

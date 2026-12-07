@@ -1,10 +1,8 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { cn } from "@/lib/utils";
 import { useStore } from "@/lib/store";
-import { Icon } from "@iconify/react";
-import { CATEGORY_ICONS, FALLBACK_CATEGORY_ICON } from "@/lib/categories";
 import { useFavorites } from "@/lib/favorites";
 import { LATEST_RELEASE, NEW_ICON_NAMES } from "@/lib/whats-new";
 import { fuzzyFilter } from "@/lib/search";
@@ -15,32 +13,37 @@ interface Props {
   total: number;
 }
 
+/// Categories listed before "Show all categories" expands the rest.
+const COLLAPSED_COUNT = 10;
+
+/**
+ * The CATEGORIES list beside the grid. All icons, New and Starred come first
+ * (views over the whole catalog), then Solar's categories, collapsed to the
+ * first ten until "Show all categories" is pressed. While searching, counts
+ * follow the search and empty categories drop out.
+ */
 export function Sidebar({ categories, order, total }: Props) {
   const { activeCategory, setActiveCategory, filter } = useStore();
   const { favorites } = useFavorites();
-  const hasCategories = order.length > 0;
+  const [expanded, setExpanded] = useState(false);
   const searching = filter.trim().length > 0;
 
   const flat = useMemo(
-    () =>
-      order.flatMap((c) =>
-        categories[c].map((base) => ({ base, category: c })),
-      ),
+    () => order.flatMap((c) => categories[c].map((base) => ({ base, category: c }))),
     [categories, order],
   );
 
-  /// Counts for the active search. Deliberately one `fuzzyFilter` pass over
-  /// the whole catalog rather than one per category: the ranker drops query
-  /// words that match nothing, and that decision must be made against the
-  /// full set or the per-category tallies would not sum to what the grid
-  /// actually shows.
+  /// One `fuzzyFilter` pass over the whole catalog rather than one per
+  /// category: the ranker drops query words that match nothing, and that
+  /// must be decided against the full set or the per-category tallies would
+  /// not sum to what the grid shows.
   const matches = useMemo(() => {
     if (!searching) return null;
     const byCategory = new Map<string, number>();
-    const matched = fuzzyFilter(flat, filter);
+    const newSet = new Set(NEW_ICON_NAMES);
     let starred = 0;
     let fresh = 0;
-    const newSet = new Set(NEW_ICON_NAMES);
+    const matched = fuzzyFilter(flat, filter);
     for (const item of matched) {
       byCategory.set(item.category, (byCategory.get(item.category) ?? 0) + 1);
       if (favorites.has(item.base)) starred++;
@@ -49,137 +52,122 @@ export function Sidebar({ categories, order, total }: Props) {
     return { byCategory, total: matched.length, starred, fresh };
   }, [searching, flat, filter, favorites]);
 
-  // While searching, a category with no match is hidden rather than shown as
-  // a dead "0" row — the point is to answer "which category holds my icon".
   const visibleOrder = matches
     ? order.filter((c) => (matches.byCategory.get(c) ?? 0) > 0)
     : order;
+  const collapsible = visibleOrder.length > COLLAPSED_COUNT + 1;
+  const shown =
+    collapsible && !expanded
+      ? visibleOrder.filter(
+          (c, i) => i < COLLAPSED_COUNT || c === activeCategory,
+        )
+      : visibleOrder;
 
   return (
-    <aside className="hidden md:flex w-64 shrink-0 flex-col border-r border-border/60 bg-muted/20 overflow-y-auto overflow-x-hidden">
-      <div className="p-3 space-y-0.5">
-        <GroupLabel>Browse</GroupLabel>
-
-        <CatButton
-          active={activeCategory === "__all__"}
-          onClick={() => setActiveCategory("__all__")}
-          icon="solar:widget-5-bold-duotone"
-          label="All Icons"
-          count={matches ? matches.total : total}
-        />
-
-        <CatButton
-          active={activeCategory === "__new__"}
-          onClick={() => setActiveCategory("__new__")}
-          icon="solar:stars-bold-duotone"
-          label={`New in ${LATEST_RELEASE.version}`}
-          count={matches ? matches.fresh : NEW_ICON_NAMES.length}
-          accent="text-emerald-500"
-        />
-
-        <CatButton
-          active={activeCategory === "__favorites__"}
-          onClick={() => setActiveCategory("__favorites__")}
-          icon="solar:star-bold-duotone"
-          label="Starred"
-          count={matches ? matches.starred : favorites.size}
-          accent="text-amber-500"
-        />
-
-        {/* All Icons / New / Starred are views over the whole catalog, not
-            Solar categories. They sat under a single "Categories" heading
-            and read as the first three categories in the list; naming both
-            groups is what separates them. */}
-        {hasCategories && <GroupLabel className="mt-4">Categories</GroupLabel>}
-
-        {visibleOrder.map((cat) => (
-          <CatButton
-            key={cat}
-            active={activeCategory === cat}
-            onClick={() => setActiveCategory(cat)}
-            icon={CATEGORY_ICONS[cat] ?? FALLBACK_CATEGORY_ICON}
-            label={cat}
-            count={matches ? (matches.byCategory.get(cat) ?? 0) : categories[cat].length}
-          />
-        ))}
-
-        {matches && visibleOrder.length === 0 && (
-          <div className="px-3 py-4 text-xs text-muted-foreground">
-            No category matches “{filter.trim()}”.
-          </div>
-        )}
-
-        {!hasCategories && (
-          <div className="px-3 py-4 text-xs text-muted-foreground">
-            This library has no categories.
-          </div>
-        )}
-      </div>
-    </aside>
-  );
-}
-
-function GroupLabel({
-  children,
-  className,
-}: {
-  children: React.ReactNode;
-  className?: string;
-}) {
-  return (
-    <div
-      className={cn(
-        "px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-muted-foreground",
-        className,
-      )}
+    <nav
+      aria-label="Categories"
+      className="sticky top-[88px] hidden max-h-[calc(100vh-104px)] w-[180px] shrink-0 flex-col gap-0.5 overflow-y-auto pb-4 md:flex xl:w-[200px]"
     >
-      {children}
-    </div>
+      <p className="mb-2 ml-3 text-xs leading-none font-semibold tracking-[0.08em] text-muted-foreground uppercase">
+        Categories
+      </p>
+
+      <CatButton
+        active={activeCategory === "__all__"}
+        onClick={() => setActiveCategory("__all__")}
+        alwaysCount={searching}
+        label="All icons"
+        count={matches ? matches.total : total}
+      />
+      <CatButton
+        active={activeCategory === "__new__"}
+        onClick={() => setActiveCategory("__new__")}
+        alwaysCount={searching}
+        label={`New in ${LATEST_RELEASE.version}`}
+        count={matches ? matches.fresh : NEW_ICON_NAMES.length}
+        dot
+      />
+      <CatButton
+        active={activeCategory === "__favorites__"}
+        onClick={() => setActiveCategory("__favorites__")}
+        alwaysCount={searching}
+        label="Starred"
+        count={matches ? matches.starred : favorites.size}
+      />
+
+      <div role="presentation" className="mx-3 my-2 h-px bg-border" />
+
+      {shown.map((cat) => (
+        <CatButton
+          key={cat}
+          active={activeCategory === cat}
+          onClick={() => setActiveCategory(cat)}
+          alwaysCount={searching}
+          label={cat}
+          count={matches ? (matches.byCategory.get(cat) ?? 0) : categories[cat].length}
+        />
+      ))}
+
+      {matches && visibleOrder.length === 0 && (
+        <p className="px-3 py-3 text-[13px] text-muted-foreground">
+          No category matches “{filter.trim()}”.
+        </p>
+      )}
+
+      {collapsible && (
+        <button
+          type="button"
+          onClick={() => setExpanded((v) => !v)}
+          aria-expanded={expanded}
+          className={cn(
+            "flex h-10 w-full items-center rounded-[10px] px-3 text-left text-sm font-medium text-foreground",
+            "transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+          )}
+        >
+          {expanded ? "Show fewer" : "Show all categories"}
+        </button>
+      )}
+    </nav>
   );
 }
 
 function CatButton({
   active,
   onClick,
-  icon,
   label,
   count,
-  accent,
+  dot,
+  alwaysCount,
 }: {
+  alwaysCount?: boolean;
   active: boolean;
   onClick: () => void;
-  icon: string;
   label: string;
   count: number;
-  accent?: string;
+  dot?: boolean;
 }) {
   return (
     <button
+      type="button"
       onClick={onClick}
+      aria-current={active ? "true" : undefined}
       className={cn(
-        "group flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-sm transition-all",
-        active
-          ? "bg-foreground text-background font-medium"
-          : "text-muted-foreground hover:bg-muted hover:text-foreground",
+        "group flex h-10 w-full shrink-0 items-center justify-between gap-2 rounded-[10px] px-3 text-left text-sm",
+        "transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        active ? "bg-accent font-semibold text-foreground" : "font-medium text-foreground hover:bg-accent",
       )}
     >
-      <div className="flex items-center gap-2.5 min-w-0">
-        <Icon
-          icon={icon}
-          className={cn(
-            "h-4 w-4 shrink-0",
-            accent && !active && accent,
-          )}
-        />
+      <span className="flex min-w-0 items-center gap-2">
         <span className="truncate">{label}</span>
-      </div>
+        {dot && <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-brand" />}
+      </span>
       <span
         className={cn(
-          "shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-semibold min-w-[24px] text-center",
-          active ? "bg-background/20 text-background" : "bg-muted-foreground/10 text-muted-foreground",
+          "shrink-0 text-xs tabular-nums text-muted-foreground transition-opacity",
+          !active && !alwaysCount && "opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100",
         )}
       >
-        {count.toLocaleString()}
+        {count.toLocaleString("en-US")}
       </span>
     </button>
   );

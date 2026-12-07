@@ -1,5 +1,6 @@
 "use client";
 
+import { memo } from "react";
 import { Icon } from "@iconify/react";
 import { cn } from "@/lib/utils";
 import { PREFIX } from "@/lib/libraries";
@@ -8,69 +9,67 @@ interface Props {
   base: string;
   category: string;
   suffix: string;
-  onClick: (base: string, category: string) => void;
+  /// Shift-click (or Shift+Enter) copies code instead of inspecting.
+  onActivate: (base: string, category: string, shift: boolean) => void;
   focused?: boolean;
+  selected?: boolean;
   /// Shipped in the current release recorded in lib/whats-new.ts.
   isNew?: boolean;
 }
 
-export function IconCard({
+/**
+ * One grid tile: the icon and its name on a white card. Phones show the icon
+ * alone (the name stays as the accessible label). The selected tile carries
+ * the brand ring and tint.
+ */
+export const IconCard = memo(function IconCard({
   base,
   category,
   suffix,
-  onClick,
+  onActivate,
   focused,
+  selected,
   isNew,
 }: Props) {
-  const iconName = `${PREFIX}:${base}${suffix}`;
-
   return (
     <button
-      onClick={() => onClick(base, category)}
+      type="button"
+      onClick={(e) => onActivate(base, category, e.shiftKey)}
       data-icon-card="1"
       tabIndex={focused ? 0 : -1}
-      className={cn(
-        "icon-card-anim group relative flex flex-col items-center justify-center gap-3 rounded-xl border bg-card p-3.5",
-        "transition-all duration-150 hover:-translate-y-0.5 hover:border-foreground/30 hover:shadow-md",
-        "cursor-pointer overflow-hidden",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
-        focused
-          ? "border-foreground/60 ring-2 ring-foreground/30 shadow-md"
-          : "border-border/60",
-      )}
-      style={{
-        minHeight: "calc(var(--icon-size, 48px) + 72px)",
-        contentVisibility: "auto",
-        containIntrinsicSize: "auto calc(var(--icon-size, 48px) + 72px)",
-      }}
+      aria-pressed={selected}
+      aria-label={`${base}${isNew ? " (recently added)" : ""}`}
       title={base}
+      className={cn(
+        "icon-card-anim group relative flex h-16 flex-col items-center justify-center gap-3 rounded-[14px] border px-2 sm:h-28 sm:justify-start sm:pt-7",
+        "cursor-pointer transition-[border-color,box-shadow,background-color] duration-150",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+        selected
+          ? "border-foreground bg-brand-soft ring-[3px] ring-brand"
+          : focused
+            ? "border-foreground bg-card"
+            : "border-border bg-card hover:border-foreground",
+      )}
+      style={{ contentVisibility: "auto", containIntrinsicSize: "auto 112px" }}
     >
-      <div className="absolute inset-0 bg-gradient-to-br from-transparent to-foreground/[0.04] opacity-0 group-hover:opacity-100 transition-opacity" />
-      {/* Colour alone would not carry this, so the name below also gains a
-          screen-reader-only suffix. */}
       {isNew && (
         <span
           aria-hidden="true"
-          className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-emerald-500 ring-2 ring-card"
+          className="absolute top-2 right-2 h-1.5 w-1.5 rounded-full bg-brand"
         />
       )}
-      <div
-        className="relative z-10 grid place-items-center transition-transform group-hover:scale-110"
-        style={{ height: "var(--icon-size, 48px)", width: "var(--icon-size, 48px)" }}
-      >
-        <Icon
-          icon={iconName}
-          className="text-foreground"
-          style={{ fontSize: "var(--icon-size, 48px)", width: "1em", height: "1em" }}
-        />
-      </div>
+      {/* Sized wrapper so the tile keeps its layout while the SVG loads. */}
+      <span aria-hidden="true" className="grid h-7 w-7 shrink-0 place-items-center sm:h-[30px] sm:w-[30px]">
+        <Icon icon={`${PREFIX}:${base}${suffix}`} className="h-full w-full text-foreground" />
+      </span>
       {/* Two lines, wrapping anywhere: Solar names share long prefixes, so a
-          single truncated line renders four different icons identically
-          (e.g. "double-alt-ar…"). */}
-      <span className="relative z-10 line-clamp-2 w-full text-center font-mono text-[10px] leading-tight text-muted-foreground [overflow-wrap:anywhere]">
+          single truncated line renders different icons identically. */}
+      <span
+        aria-hidden="true"
+        className="line-clamp-2 w-full text-center text-xs leading-tight font-medium text-muted-foreground [overflow-wrap:anywhere] max-sm:hidden"
+      >
         {base}
-        {isNew && <span className="sr-only"> (recently added)</span>}
       </span>
     </button>
   );
-}
+});
