@@ -16,7 +16,7 @@ export function DocsFrame({ children }: { children: React.ReactNode }) {
   return (
     <>
       <MobileSections activeSection={activeSection} />
-      <div className="mx-auto flex w-full max-w-[1376px] items-start gap-12 px-4 py-8 sm:px-8 lg:py-8">
+      <div className="page-container flex items-start gap-12 py-8">
         <aside className="sticky top-24 hidden max-h-[calc(100vh-7rem)] w-[220px] shrink-0 overflow-y-auto pb-6 lg:block">
           <SectionNav activeSection={activeSection} />
         </aside>
@@ -82,7 +82,7 @@ function MobileSections({ activeSection }: { activeSection: string }) {
 
   return (
     <div className="sticky top-16 z-20 border-b border-border bg-background/90 backdrop-blur-xl lg:hidden">
-      <div className="px-4 sm:px-8">
+      <div className="page-container">
         <button
           type="button"
           onClick={() => setOpen((v) => !v)}

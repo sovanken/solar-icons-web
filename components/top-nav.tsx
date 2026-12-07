@@ -36,7 +36,7 @@ export function TopNav({ className }: { className?: string }) {
         className,
       )}
     >
-      <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-3 md:grid md:grid-cols-[1fr_auto_1fr] px-4 sm:px-8">
+      <div className="page-container flex h-16 items-center justify-between gap-3 md:grid md:grid-cols-[1fr_auto_1fr]">
         <Link
           href="/"
           aria-label="solar_iconkit home"

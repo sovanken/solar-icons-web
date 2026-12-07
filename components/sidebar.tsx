@@ -66,7 +66,7 @@ export function Sidebar({ categories, order, total }: Props) {
   return (
     <nav
       aria-label="Categories"
-      className="sticky top-[88px] hidden max-h-[calc(100vh-104px)] w-[180px] shrink-0 flex-col gap-0.5 overflow-y-auto pb-4 md:flex xl:w-[200px]"
+      className="sticky top-[148px] hidden max-h-[calc(100vh-164px)] w-[180px] shrink-0 flex-col gap-0.5 overflow-y-auto pb-4 md:flex xl:w-[200px]"
     >
       <p className="mb-2 ml-3 text-xs leading-none font-semibold tracking-[0.08em] text-muted-foreground uppercase">
         Categories

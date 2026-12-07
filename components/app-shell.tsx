@@ -11,6 +11,7 @@ import { CommandMenu } from "@/components/command-menu";
 import { SkeletonGrid, SidebarSkeleton, InspectorSkeleton } from "@/components/skeleton-grid";
 import { UrlSync } from "@/components/url-sync";
 import { BrowseHero } from "@/components/browse/hero";
+import { StyleBar } from "@/components/browse/style-bar";
 import { InspectorPanel, InspectorSheet } from "@/components/browse/inspector";
 import { useFlatIcons, useVisibleIcons } from "@/components/browse/use-visible-icons";
 import { DESKTOP_QUERY, useMediaQuery } from "@/components/browse/use-media-query";
@@ -43,8 +44,9 @@ export function AppShell() {
       <UrlSync />
       <TopNav />
       <BrowseHero />
+      <StyleBar />
 
-      <main className="mx-auto flex w-full max-w-[1376px] flex-1 items-start gap-6 px-4 pt-3 pb-14 sm:px-8 sm:pt-2 xl:gap-7">
+      <main className="page-container flex flex-1 items-start gap-6 pt-3 pb-14 sm:pt-2 xl:gap-7">
         {error ? (
           <div className="grid flex-1 place-items-center rounded-2xl border border-dashed border-border py-24">
             <div className="max-w-md px-6 text-center">
