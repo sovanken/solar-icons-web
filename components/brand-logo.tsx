@@ -28,35 +28,3 @@ export function BrandLogo({ className }: { className?: string }) {
     </span>
   );
 }
-
-/** The sun mark alone, as a vector that takes the current text colour. */
-export function BrandMark({ className }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      aria-hidden="true"
-      className={cn("h-6 w-6", className)}
-    >
-      <rect
-        x="7.87"
-        y="7.87"
-        width="8.26"
-        height="8.26"
-        rx="2.83"
-        transform="rotate(45 12 12)"
-        fill="currentColor"
-      />
-      <g stroke="currentColor" strokeWidth="3.04" strokeLinecap="round">
-        <path d="M19.14 12L21.77 12" />
-        <path d="M17.05 17.05L18.9 18.9" />
-        <path d="M12 19.14L12 21.77" />
-        <path d="M6.95 17.05L5.1 18.9" />
-        <path d="M4.86 12L2.24 12" />
-        <path d="M6.95 6.95L5.1 5.1" />
-        <path d="M12 4.86L12 2.24" />
-        <path d="M17.05 6.95L18.9 5.1" />
-      </g>
-    </svg>
-  );
-}
