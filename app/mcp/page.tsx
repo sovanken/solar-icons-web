@@ -185,7 +185,7 @@ export default function McpPage() {
           </section>
 
           <aside aria-label="Example" className="min-w-0 space-y-3">
-            {/* The real top result of find_icon for this query (package 2.1.0). */}
+            {/* The real top result of find_icon for this query (package 2.2.0). */}
             <ExamplePanel
               prompt="Add a delete-account button to the settings screen using Solar icons."
               query="delete account"
