@@ -4,6 +4,7 @@ import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Providers } from "@/components/providers";
 import { StructuredData } from "@/components/structured-data";
+import { ICON_COUNT_LABEL, LICENSE_SHORT, STYLE_COUNT } from "@/lib/site-stats";
 import "./globals.css";
 
 const inter = Inter({
@@ -28,6 +29,8 @@ const jetbrainsMono = JetBrains_Mono({
 const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL ?? "https://solar-icons-web.vercel.app";
 
+const TITLE = `solar_iconkit — ${ICON_COUNT_LABEL} Flutter icons in ${STYLE_COUNT} native styles`;
+
 export const viewport: Viewport = {
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#FBF8F3" },
@@ -41,13 +44,13 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Solar Iconkit — 1,576 Flutter icons in 6 native styles",
-    template: "%s · Solar Iconkit",
+    default: TITLE,
+    template: "%s · solar_iconkit",
   },
-  description:
-    "Interactive browser for the Solar icon set. 1,576 icons across 6 native styles (linear, outline, broken, bold, line-duotone, bold-duotone). Preview any icon, copy Flutter widget code, or download as SVG, PNG, JPG, WebP. Companion to the solar_iconkit Flutter package on pub.dev.",
+  description: `Browse the Solar icon set: ${ICON_COUNT_LABEL} icons in ${STYLE_COUNT} native styles (linear, outline, broken, bold, line-duotone, bold-duotone). Preview any icon, copy Flutter widget code, or download SVG, PNG, JPG or WebP. Companion to the solar_iconkit Flutter package on pub.dev. ${LICENSE_SHORT}.`,
   keywords: [
     "solar iconkit",
+    "solar_iconkit",
     "solar icons",
     "flutter icons",
     "flutter icon package",
@@ -66,7 +69,7 @@ export const metadata: Metadata = {
   authors: [{ name: "sovanken", url: "https://pub.dev/publishers" }],
   creator: "sovanken",
   publisher: "sovanken",
-  applicationName: "Solar Iconkit",
+  applicationName: "solar_iconkit",
   category: "developer tools",
   formatDetection: {
     email: false,
@@ -76,17 +79,15 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     url: SITE_URL,
-    siteName: "Solar Iconkit",
-    title: "Solar Iconkit — 1,576 Flutter icons in 6 native styles",
-    description:
-      "1,576 Solar icons across 6 native styles. Copy Flutter widget code, download as SVG, PNG, JPG, WebP. MIT-licensed, works offline.",
+    siteName: "solar_iconkit",
+    title: TITLE,
+    description: `${ICON_COUNT_LABEL} Solar icons in ${STYLE_COUNT} native styles. Copy Flutter widget code, or download SVG, PNG, JPG or WebP. ${LICENSE_SHORT}.`,
     locale: "en_US",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Solar Iconkit — Flutter icon library",
-    description:
-      "1,576 icons across 6 native styles, behind a single type-safe SolarIcon widget. On pub.dev now.",
+    title: "solar_iconkit — Solar icons for Flutter",
+    description: `${ICON_COUNT_LABEL} icons in ${STYLE_COUNT} native styles, behind one type-safe SolarIcon widget. On pub.dev now.`,
     creator: "@sovanken",
   },
   robots: {

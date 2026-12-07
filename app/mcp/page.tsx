@@ -1,214 +1,221 @@
-import Link from "next/link";
-import { Icon } from "@iconify/react";
-import { CodeBlock } from "@/components/code-block";
-import { ThemeToggle } from "@/components/theme-toggle";
+import type { Metadata } from "next";
+import { TopNav } from "@/components/top-nav";
+import { CopyButton } from "@/components/mcp/copy-button";
+import { SetupTabs, type SetupOption } from "@/components/mcp/setup-tabs";
+import { ExamplePanel } from "@/components/mcp/example-panel";
 
 const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL ?? "https://solar-icons-web.vercel.app";
 const ENDPOINT = `${SITE_URL}/api/mcp`;
 
-export const metadata = {
+export const metadata: Metadata = {
   title: "MCP — use Solar icons with AI",
   description:
     "Connect Claude, Cursor, VS Code and other AI coding tools to the Solar icon finder, so they pick real, fitting icons and write SolarIcon code that compiles.",
 };
 
-const EXAMPLE = `find_icon { "query": "delete account" }
-
-1. user-cross
-   category: Users
-   means: delete account, remove user, block user, user, profile, account
-   flutter: SolarIcon(SolarIcons.userCross, style: SolarIconStyle.linear)
-   styles: linear, outline, broken, bold, line-duotone, bold-duotone
-   svg: https://api.iconify.design/solar/user-cross-linear.svg
-   similar: user-cross-rounded
-
-2. user ...
-3. paper-bin ...`;
-
-export default function McpPage() {
-  return (
-    <div className="min-h-screen bg-background">
-      <header className="sticky top-0 border-b border-border/60 bg-background/70 backdrop-blur-xl z-30">
-        <div className="flex items-center gap-4 px-4 sm:px-6 py-3.5">
-          <Link href="/" className="flex items-center gap-2 shrink-0">
-            <Icon
-              icon="solar:sun-bold-duotone"
-              width={22}
-              height={22}
-              className="text-orange-500"
-            />
-            <div className="leading-tight">
-              <div className="text-sm font-semibold">Solar Iconkit</div>
-              <div className="text-[10px] text-muted-foreground">MCP</div>
-            </div>
-          </Link>
-          <nav className="ml-auto flex items-center gap-1 text-sm">
-            <Link
-              href="/"
-              className="rounded-md px-3 py-1.5 text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
-            >
-              Browse
-            </Link>
-            <Link
-              href="/mcp"
-              className="rounded-md px-3 py-1.5 text-foreground bg-muted font-medium"
-            >
-              MCP
-            </Link>
-            <Link
-              href="/docs"
-              className="rounded-md px-3 py-1.5 text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
-            >
-              Docs
-            </Link>
-            <ThemeToggle />
-          </nav>
-        </div>
-      </header>
-
-      <main className="mx-auto max-w-3xl px-4 sm:px-8 py-8 sm:py-12 space-y-12">
-        <section className="space-y-4">
-          <div className="inline-flex items-center gap-2 rounded-full border border-border/60 bg-muted/40 px-3 py-1 text-xs text-muted-foreground">
-            <Icon icon="solar:magic-wand-bold-duotone" className="h-4 w-4 text-orange-500" />
-            Model Context Protocol
-          </div>
-          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight">
-            Let your AI pick the right Solar icon
-          </h1>
-          <p className="text-muted-foreground leading-relaxed">
-            Solar names describe drawings, not purposes: search is{" "}
-            <code>magnifier</code>, save is <code>diskette</code>, settings
-            sliders are <code>tuning</code>. AI coding tools that guess names
-            get them wrong. Connect them to this MCP server and they look icons
-            up by meaning instead, and get <code>SolarIcon</code> code checked
-            against the latest <code>solar_iconkit</code> release on pub.dev.
-          </p>
-          <p className="text-muted-foreground leading-relaxed">
-            Free, read-only, no account or API key. It only reads the public
-            Solar catalog; nothing you send is stored.
-          </p>
-        </section>
-
-        <section className="space-y-3">
-          <h2 className="text-2xl font-bold tracking-tight">Server URL</h2>
-          <CodeBlock code={ENDPOINT} lang="url" />
-          <p className="text-sm text-muted-foreground">
-            Streamable HTTP transport. Add it to your tool as a remote MCP
-            server:
-          </p>
-        </section>
-
-        <section className="space-y-6">
-          <h2 className="text-2xl font-bold tracking-tight">Setup</h2>
-
-          <div className="space-y-2">
-            <h3 className="font-semibold">Claude Code</h3>
-            <CodeBlock
-              lang="bash"
-              code={`claude mcp add --transport http solar-icons ${ENDPOINT}`}
-            />
-          </div>
-
-          <div className="space-y-2">
-            <h3 className="font-semibold">Claude (desktop and claude.ai)</h3>
-            <p className="text-sm text-muted-foreground">
-              Settings → Connectors → Add custom connector, then paste the
-              server URL above.
-            </p>
-          </div>
-
-          <div className="space-y-2">
-            <h3 className="font-semibold">Cursor</h3>
-            <CodeBlock
-              lang="json"
-              filename=".cursor/mcp.json"
-              code={`{
+const SETUP: SetupOption[] = [
+  {
+    id: "claude-code",
+    label: "Claude Code",
+    note: "Run this once in a terminal:",
+    code: `claude mcp add --transport http solar-icons ${ENDPOINT}`,
+    wrap: true,
+  },
+  {
+    id: "claude",
+    label: "Claude",
+    note: (
+      <>
+        In Claude desktop or claude.ai, open{" "}
+        <strong className="font-semibold text-foreground">
+          Settings → Connectors → Add custom connector
+        </strong>
+        , then paste the server URL above.
+      </>
+    ),
+  },
+  {
+    id: "cursor",
+    label: "Cursor",
+    note: (
+      <>
+        Add the server to <Mono>.cursor/mcp.json</Mono>:
+      </>
+    ),
+    filename: ".cursor/mcp.json",
+    code: `{
   "mcpServers": {
     "solar-icons": {
       "url": "${ENDPOINT}"
     }
   }
-}`}
-            />
-          </div>
-
-          <div className="space-y-2">
-            <h3 className="font-semibold">VS Code (GitHub Copilot)</h3>
-            <CodeBlock
-              lang="json"
-              filename=".vscode/mcp.json"
-              code={`{
+}`,
+  },
+  {
+    id: "vscode",
+    label: "VS Code",
+    note: (
+      <>
+        For GitHub Copilot, add the server to <Mono>.vscode/mcp.json</Mono>:
+      </>
+    ),
+    filename: ".vscode/mcp.json",
+    code: `{
   "servers": {
     "solar-icons": {
       "type": "http",
       "url": "${ENDPOINT}"
     }
   }
-}`}
-            />
-          </div>
-
-          <div className="space-y-2">
-            <h3 className="font-semibold">Tools that only support stdio</h3>
-            <p className="text-sm text-muted-foreground">
-              Bridge to the remote server with <code>mcp-remote</code>:
-            </p>
-            <CodeBlock
-              lang="json"
-              code={`{
+}`,
+  },
+  {
+    id: "stdio",
+    label: "stdio",
+    note: (
+      <>
+        Tools that only support stdio can bridge to the remote server with{" "}
+        <Mono>mcp-remote</Mono>:
+      </>
+    ),
+    filename: "MCP config",
+    code: `{
   "mcpServers": {
     "solar-icons": {
       "command": "npx",
       "args": ["-y", "mcp-remote", "${ENDPOINT}"]
     }
   }
-}`}
+}`,
+  },
+];
+
+const TOOLS: { name: string; body: React.ReactNode }[] = [
+  {
+    name: "find_icon",
+    body: (
+      <>
+        The best icons for a purpose, such as &ldquo;delete account&rdquo;,
+        &ldquo;more options menu&rdquo; or &ldquo;dark mode&rdquo;. Each result
+        has its meaning, Flutter code, available styles, similar variants and an
+        SVG link.
+      </>
+    ),
+  },
+  {
+    name: "get_icon",
+    body: (
+      <>
+        Checks a name in any form: <Mono>home-2</Mono>, <Mono>solar:home-2-bold</Mono>{" "}
+        or the Dart constant <Mono>home2</Mono>. Renamed icons point to their new
+        name, and unknown names get the closest real ones.
+      </>
+    ),
+  },
+  {
+    name: "list_icons",
+    body: <>Solar&apos;s categories, or every icon in one category.</>,
+  },
+];
+
+function Mono({ children }: { children: React.ReactNode }) {
+  return <code className="font-mono text-[0.92em] text-foreground">{children}</code>;
+}
+
+function Label({ children, id }: { children: React.ReactNode; id?: string }) {
+  return (
+    <h2
+      id={id}
+      className="font-sans text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground"
+    >
+      {children}
+    </h2>
+  );
+}
+
+export default function McpPage() {
+  return (
+    <div className="min-h-screen bg-background">
+      <TopNav />
+
+      <main className="mx-auto max-w-[1440px] px-4 pb-20 pt-10 sm:px-8 sm:pt-14 lg:px-16">
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-2 lg:gap-12">
+          <section className="min-w-0 space-y-8">
+            <div className="space-y-5">
+              <p className="text-sm font-semibold text-brand-text">Model Context Protocol</p>
+              <h1 className="text-[2.5rem] font-bold leading-[1.05] tracking-tight sm:text-[3.25rem]">
+                Let your AI pick the right Solar icon.
+              </h1>
+              <p className="max-w-[38rem] text-[17px] leading-relaxed text-muted-foreground">
+                Solar names describe drawings, not purposes: search is{" "}
+                <Mono>magnifier</Mono>, save is <Mono>diskette</Mono>, settings
+                sliders are <Mono>tuning</Mono>. Connect your coding tool and it
+                looks icons up by meaning, then writes <Mono>SolarIcon</Mono> code
+                checked against the latest <Mono>solar_iconkit</Mono> release on
+                pub.dev.
+              </p>
+              <p className="text-[15px] text-foreground">
+                Free, read-only, no account or API key. It only reads the public
+                Solar catalog; nothing you send is stored.
+              </p>
+            </div>
+
+            <div className="space-y-3">
+              <Label id="server-url">Server URL</Label>
+              <div className="flex items-center gap-3 rounded-2xl border border-foreground/80 bg-card py-2 pl-4 pr-2">
+                <code
+                  aria-labelledby="server-url"
+                  className="min-w-0 flex-1 break-all font-mono text-sm"
+                >
+                  {ENDPOINT}
+                </code>
+                <CopyButton text={ENDPOINT} variant="solid" label="Copy server URL" />
+              </div>
+              <p className="text-sm text-muted-foreground">
+                Streamable HTTP transport. Add it to your tool as a remote MCP
+                server.
+              </p>
+            </div>
+
+            <div className="space-y-3">
+              <Label>Set up in</Label>
+              <SetupTabs options={SETUP} />
+            </div>
+          </section>
+
+          <aside aria-label="Example" className="min-w-0 space-y-3">
+            {/* The real top result of find_icon for this query (package 2.1.0). */}
+            <ExamplePanel
+              prompt="Add a delete-account button to the settings screen using Solar icons."
+              query="delete account"
+              result={{
+                name: "user-cross-rounded",
+                category: "Users",
+                meanings: ["delete account", "remove user", "block user"],
+                constant: "userCrossRounded",
+              }}
             />
-          </div>
-        </section>
+            <p className="px-1 text-sm leading-relaxed text-muted-foreground">
+              Icons Solar has published but <Mono>solar_iconkit</Mono> does not
+              ship yet are marked as such, so the assistant does not write code
+              that fails to compile.
+            </p>
+          </aside>
+        </div>
 
-        <section className="space-y-4">
-          <h2 className="text-2xl font-bold tracking-tight">Tools</h2>
-          <ul className="space-y-3 text-sm">
-            <li>
-              <code className="font-semibold">find_icon</code> — the best
-              icons for a purpose, e.g. &ldquo;delete account&rdquo;,
-              &ldquo;more options menu&rdquo;, &ldquo;dark mode&rdquo;. Each
-              result has its meaning, Flutter code, available styles, similar
-              variants and an SVG link.
-            </li>
-            <li>
-              <code className="font-semibold">get_icon</code> — checks a name
-              (<code>home-2</code>, <code>solar:home-2-bold</code> or the Dart
-              constant <code>home2</code>). Renamed icons point to their new
-              name; unknown names get the closest real ones.
-            </li>
-            <li>
-              <code className="font-semibold">list_icons</code> — Solar&apos;s
-              categories, or every icon in one category.
-            </li>
+        <section aria-labelledby="tools" className="mt-16 sm:mt-20">
+          <h2 id="tools" className="text-3xl font-bold tracking-tight">
+            Three tools
+          </h2>
+          <ul className="mt-6 grid gap-4 md:grid-cols-3">
+            {TOOLS.map((t) => (
+              <li key={t.name} className="rounded-2xl border border-border bg-card p-5 sm:p-6">
+                <h3 className="font-mono text-base font-semibold text-brand-text">{t.name}</h3>
+                <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground">{t.body}</p>
+              </li>
+            ))}
           </ul>
-          <CodeBlock lang="text" code={EXAMPLE} />
-        </section>
-
-        <section className="space-y-3">
-          <h2 className="text-2xl font-bold tracking-tight">Try it</h2>
-          <p className="text-muted-foreground leading-relaxed">
-            Once connected, ask your assistant in plain words, for example:{" "}
-            <em>
-              &ldquo;Add a delete-account button to the settings screen using
-              Solar icons.&rdquo;
-            </em>{" "}
-            It calls <code>find_icon</code>, picks <code>user-cross</code>, and
-            writes{" "}
-            <code>SolarIcon(SolarIcons.userCross, style: SolarIconStyle.linear)</code>.
-          </p>
-          <p className="text-sm text-muted-foreground">
-            Icons Solar has published but <code>solar_iconkit</code> does not
-            ship yet are marked as such, so the assistant does not write code
-            that fails to compile.
-          </p>
         </section>
       </main>
     </div>
