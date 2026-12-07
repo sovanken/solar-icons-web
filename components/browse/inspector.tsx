@@ -282,7 +282,7 @@ export function InspectorDialog({ selected, onClose, items, visible, onNavigate 
           onKeyDown={onKeyDown}
           className={cn(
             "fixed top-1/2 left-1/2 z-50 max-h-[92vh] w-[min(920px,calc(100vw-3rem))] -translate-x-1/2 -translate-y-1/2 overflow-y-auto",
-            "rounded-3xl bg-panel p-6 text-panel-foreground shadow-2xl outline-none",
+            "rounded-3xl border border-white/10 bg-panel p-6 text-panel-foreground shadow-2xl outline-none ring-1 ring-black/5",
             "motion-safe:transition-[opacity,transform] motion-safe:duration-150",
             "data-ending-style:scale-[0.97] data-ending-style:opacity-0 data-starting-style:scale-[0.97] data-starting-style:opacity-0",
           )}
@@ -290,7 +290,7 @@ export function InspectorDialog({ selected, onClose, items, visible, onNavigate 
           {selected && (
             <div className="grid grid-cols-[300px_minmax(0,1fr)] gap-7">
               <div className="flex flex-col gap-4">
-                <PreviewTile s={s} className="h-[252px]" iconSize={s.size} />
+                <PreviewTile s={s} className="aspect-square" iconSize={s.size} keyline />
                 <StyleVariants s={s} />
                 <SizeAndColor s={s} />
               </div>
@@ -298,7 +298,7 @@ export function InspectorDialog({ selected, onClose, items, visible, onNavigate 
               <div className="flex min-w-0 flex-col gap-5">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex min-w-0 flex-col gap-1">
-                    <Dialog.Title className="text-2xl leading-tight font-semibold [overflow-wrap:anywhere]">
+                    <Dialog.Title className="truncate text-2xl leading-tight font-semibold" title={s.base}>
                       {s.base}
                     </Dialog.Title>
                     <div className="flex">
@@ -331,11 +331,12 @@ export function InspectorDialog({ selected, onClose, items, visible, onNavigate 
                     </Dialog.Close>
                   </div>
                 </div>
-                {s.foundBy.length > 0 && (
-                  <p className="-mt-2 text-[13px] leading-normal text-panel-muted">
-                    Also found by: {s.foundBy.join(", ")}
-                  </p>
-                )}
+                <p
+                  className="-mt-2 h-5 truncate text-[13px] leading-5 text-panel-muted"
+                  title={s.foundBy.length ? s.foundBy.join(", ") : undefined}
+                >
+                  {s.foundBy.length > 0 ? `Also found by: ${s.foundBy.join(", ")}` : `${s.category} icon`}
+                </p>
                 <CodeTabs s={s} />
                 <Downloads s={s} />
               </div>
@@ -523,31 +524,65 @@ function SectionLabel({ children }: { children: React.ReactNode }) {
   );
 }
 
+/// Icon keylines on a 24-unit grid, as in Solar's own design template: the
+/// square frame, grid lines, diagonals, the circle and the inner square. Drawn
+/// in the tile's text colour at low opacity.
+function Keyline() {
+  const lines = [2, 6, 10, 14, 18, 22];
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-[6%] h-[88%] w-[88%] opacity-[0.14]"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={0.06}
+    >
+      <rect x="0.5" y="0.5" width="23" height="23" rx="5" />
+      {lines.map((v) => (
+        <g key={v}>
+          <line x1={v} y1="0.5" x2={v} y2="23.5" />
+          <line x1="0.5" y1={v} x2="23.5" y2={v} />
+        </g>
+      ))}
+      <line x1="0.5" y1="0.5" x2="23.5" y2="23.5" />
+      <line x1="23.5" y1="0.5" x2="0.5" y2="23.5" />
+      <circle cx="12" cy="12" r="10" />
+      <circle cx="12" cy="12" r="5" />
+      <rect x="4" y="4" width="16" height="16" rx="2" />
+    </svg>
+  );
+}
+
 function PreviewTile({
   s,
   className,
   iconSize,
   compact,
+  keyline,
 }: {
   s: InspectorState;
   className?: string;
   iconSize: number;
   compact?: boolean;
+  keyline?: boolean;
 }) {
   const light = isDark(s.color);
   return (
     <div
       className={cn(
         "relative grid place-items-center overflow-hidden rounded-[14px] transition-colors",
-        light ? "bg-panel-foreground" : "bg-panel-raised",
+        light ? "bg-panel-foreground text-panel" : "bg-panel-raised text-panel-foreground",
         className,
       )}
     >
+      {keyline && <Keyline />}
       <Icon
         icon={s.iconName}
         role="img"
         aria-label={`${s.base} icon, ${s.activeStyle.label} style`}
-        style={{ color: s.color, width: iconSize, height: iconSize }}
+        className={keyline ? "absolute inset-[6%] h-[88%] w-[88%]" : "relative"}
+        style={keyline ? { color: s.color } : { color: s.color, width: iconSize, height: iconSize }}
       />
       {!compact && (
         <>
@@ -637,7 +672,7 @@ function StyleVariants({ s }: { s: InspectorState }) {
 function SizeAndColor({ s }: { s: InspectorState }) {
   return (
     <div className="flex flex-col gap-2.5">
-      <SectionLabel>Size · {s.size} px</SectionLabel>
+      <SectionLabel>Size in code · {s.size} px</SectionLabel>
       <input
         type="range"
         min={SIZE_MIN}
@@ -682,7 +717,7 @@ function CodeTabs({ s }: { s: InspectorState }) {
 
   return (
     <div className="flex flex-col gap-2.5">
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex h-8 items-center justify-between gap-2">
         <div role="tablist" aria-label="Copy format" className="flex gap-1.5">
           {TABS.map((t) => (
             <button
@@ -704,6 +739,9 @@ function CodeTabs({ s }: { s: InspectorState }) {
             </button>
           ))}
         </div>
+        {s.tab === "svg" && s.ready && (
+          <span className="text-[11px] text-panel-muted">{s.svgSource.length.toLocaleString("en-US")} characters</span>
+        )}
         {s.tab === "flutter" && (
           <label className="flex cursor-pointer items-center gap-1.5 text-xs text-panel-muted">
             <input
@@ -720,16 +758,13 @@ function CodeTabs({ s }: { s: InspectorState }) {
         role="tabpanel"
         aria-labelledby={`inspector-tab-${s.tab}`}
         className={cn(
-          "overflow-auto rounded-xl bg-code p-4 font-mono text-[13px] leading-[1.6] text-code-foreground",
-          s.tab === "svg" && "max-h-40 text-[11px] break-all whitespace-pre-wrap",
+          "h-[168px] overflow-auto rounded-xl bg-code p-4 font-mono text-[13px] leading-[1.6] text-code-foreground",
+          s.tab === "svg" && "text-[11px] break-all whitespace-pre-wrap",
           s.tab === "name" && "break-all whitespace-pre-wrap",
         )}
       >
         {text || svgPlaceholder}
       </pre>
-      {s.tab === "svg" && s.ready && (
-        <p className="text-[11px] text-panel-muted">{s.svgSource.length.toLocaleString("en-US")} characters</p>
-      )}
       <button
         type="button"
         disabled={s.tab === "svg" && !s.ready}

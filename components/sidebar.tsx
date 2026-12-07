@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { cn } from "@/lib/utils";
 import { useStore } from "@/lib/store";
 import { useFavorites } from "@/lib/favorites";
@@ -14,18 +14,16 @@ interface Props {
 }
 
 /// Categories listed before "Show all categories" expands the rest.
-const COLLAPSED_COUNT = 10;
 
 /**
  * The CATEGORIES list beside the grid. All icons, New and Starred come first
- * (views over the whole catalog), then Solar's categories, collapsed to the
- * first ten until "Show all categories" is pressed. While searching, counts
+ * (views over the whole catalog), then every Solar category, each with its
+ * count. While searching, counts
  * follow the search and empty categories drop out.
  */
 export function Sidebar({ categories, order, total }: Props) {
   const { activeCategory, setActiveCategory, filter } = useStore();
   const { favorites } = useFavorites();
-  const [expanded, setExpanded] = useState(false);
   const searching = filter.trim().length > 0;
 
   const flat = useMemo(
@@ -55,13 +53,7 @@ export function Sidebar({ categories, order, total }: Props) {
   const visibleOrder = matches
     ? order.filter((c) => (matches.byCategory.get(c) ?? 0) > 0)
     : order;
-  const collapsible = visibleOrder.length > COLLAPSED_COUNT + 1;
-  const shown =
-    collapsible && !expanded
-      ? visibleOrder.filter(
-          (c, i) => i < COLLAPSED_COUNT || c === activeCategory,
-        )
-      : visibleOrder;
+  const shown = visibleOrder;
 
   return (
     <nav
@@ -75,14 +67,12 @@ export function Sidebar({ categories, order, total }: Props) {
       <CatButton
         active={activeCategory === "__all__"}
         onClick={() => setActiveCategory("__all__")}
-        alwaysCount={searching}
         label="All icons"
         count={matches ? matches.total : total}
       />
       <CatButton
         active={activeCategory === "__new__"}
         onClick={() => setActiveCategory("__new__")}
-        alwaysCount={searching}
         label={`New in ${LATEST_RELEASE.version}`}
         count={matches ? matches.fresh : NEW_ICON_NAMES.length}
         dot
@@ -90,7 +80,6 @@ export function Sidebar({ categories, order, total }: Props) {
       <CatButton
         active={activeCategory === "__favorites__"}
         onClick={() => setActiveCategory("__favorites__")}
-        alwaysCount={searching}
         label="Starred"
         count={matches ? matches.starred : favorites.size}
       />
@@ -102,7 +91,6 @@ export function Sidebar({ categories, order, total }: Props) {
           key={cat}
           active={activeCategory === cat}
           onClick={() => setActiveCategory(cat)}
-          alwaysCount={searching}
           label={cat}
           count={matches ? (matches.byCategory.get(cat) ?? 0) : categories[cat].length}
         />
@@ -114,19 +102,6 @@ export function Sidebar({ categories, order, total }: Props) {
         </p>
       )}
 
-      {collapsible && (
-        <button
-          type="button"
-          onClick={() => setExpanded((v) => !v)}
-          aria-expanded={expanded}
-          className={cn(
-            "mt-1 flex h-9 w-full items-center gap-1.5 rounded-md pl-4 text-left text-[13px] font-medium text-brand-text",
-            "transition-colors hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-          )}
-        >
-          {expanded ? "Show fewer" : "Show all categories"}
-        </button>
-      )}
     </nav>
   );
 }
@@ -137,9 +112,7 @@ function CatButton({
   label,
   count,
   dot,
-  alwaysCount,
 }: {
-  alwaysCount?: boolean;
   active: boolean;
   onClick: () => void;
   label: string;
@@ -166,8 +139,8 @@ function CatButton({
       </span>
       <span
         className={cn(
-          "shrink-0 text-xs tabular-nums text-muted-foreground transition-opacity",
-          !active && !alwaysCount && "opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100",
+          "shrink-0 text-xs tabular-nums",
+          active ? "text-foreground" : "text-muted-foreground/70",
         )}
       >
         {count.toLocaleString("en-US")}
