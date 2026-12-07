@@ -10,16 +10,7 @@
 /// `trash-bin-minimalistic`, ...) so a caller sees distinct choices with
 /// their variants, not ten near-identical drawings.
 import { CATEGORY_MEANINGS, VARIANT_WORDS, meaningsOf } from "./icon-meanings";
-import { nameWords, queryWords, scoreWord } from "./search";
-
-/// Words that say nothing about which icon is wanted.
-const STOP_WORDS = new Set([
-  "a", "an", "the", "for", "to", "of", "in", "on", "at", "by", "with", "and",
-  "or", "my", "your", "our", "this", "that", "it", "is", "be", "as", "from",
-  "icon", "icons", "button", "btn", "symbol", "ui", "app", "page",
-  "use", "used", "using", "something", "thing", "solar",
-  "flutter", "widget", "action", "item", "glyph",
-]);
+import { STOP_WORDS, forms, nameWords, queryWords, scoreWord } from "./search";
 
 const MEANING_EXACT = 260;
 const MEANING_PREFIX = 120;
@@ -30,23 +21,6 @@ const PHRASE_BONUS = 500;
 /// Each variant word ("minimalistic", "2", "rounded") makes a name slightly
 /// less likely to be the canonical choice.
 const VARIANT_PENALTY = 8;
-
-/// Inflected forms to try for a query word: "deleting" → "delete",
-/// "accounts" → "account", "uploaded" → "upload".
-function forms(word: string): string[] {
-  const out = [word];
-  if (word.length > 5 && word.endsWith("ing")) {
-    out.push(word.slice(0, -3), word.slice(0, -3) + "e");
-  }
-  if (word.length > 4 && word.endsWith("ed")) {
-    out.push(word.slice(0, -2), word.slice(0, -1));
-  }
-  if (word.length > 4 && word.endsWith("es")) out.push(word.slice(0, -2));
-  if (word.length > 3 && word.endsWith("s") && !word.endsWith("ss")) {
-    out.push(word.slice(0, -1));
-  }
-  return out;
-}
 
 interface Profile {
   base: string;

@@ -11,9 +11,17 @@
 ///      save is `diskette`, wifi is `wi-fi`. The alias table bridges that gap.
 ///   5. Zero dependencies (no fuse.js — the catalog is small enough).
 ///
+///   6. Meaning-aware: an icon also matches the meanings recorded for it in
+///      lib/icon-meanings.ts, the same data the MCP server's finder uses, so
+///      "delete account" finds `user-cross-rounded` and "dark mode" finds
+///      the moon.
+///
 /// Matching is AND across query words, so extra words narrow rather than
-/// widen. Words that match nothing at all are dropped instead of zeroing the
-/// whole query, so "search icon" still works.
+/// widen. Filler words ("icon", "for", "the") are ignored. When no icon
+/// satisfies every word, the icons satisfying the most words are shown
+/// instead of an empty grid.
+
+import { meaningsOf } from "./icon-meanings";
 
 /// Search vocabulary: the word a user types → the catalog words that should
 /// satisfy it. Every target here is matched as a whole hyphen-delimited word
@@ -286,6 +294,12 @@ const S_ALIAS_PHRASE = 70;
 const S_ALIAS_WORD_PREFIX = 60;
 const S_TYPO = 45;
 const S_SUBSEQUENCE = 15;
+/// The whole query is one of the icon's recorded meanings ("more options",
+/// "sign out"): it outranks any combination of word hits.
+const S_MEANING_PHRASE = 2000;
+/// A query word is a word of one of the icon's meanings. Below every name
+/// match, so "save" still lists `diskette` before icons that merely mean save.
+const S_MEANING_WORD = 100;
 /// Each step down an alias's target list costs a little, so the canonical
 /// icon for a concept ("save" → `diskette`) beats the secondary one.
 const ALIAS_RANK_STEP = 5;
@@ -298,6 +312,57 @@ export function queryWords(s: string): string[] {
     .toLowerCase()
     .split(/[^a-z0-9]+/)
     .filter(Boolean);
+}
+
+/// Words that say nothing about which icon is wanted. Dropped from a query
+/// unless they are also a word of some icon name (Solar has `zoom-in`).
+export const STOP_WORDS = new Set([
+  "a", "an", "the", "for", "to", "of", "in", "on", "at", "by", "with", "and",
+  "or", "my", "your", "our", "this", "that", "it", "is", "be", "as", "from",
+  "icon", "icons", "button", "btn", "symbol", "ui", "app", "page",
+  "use", "used", "using", "something", "thing", "solar",
+  "flutter", "widget", "action", "item", "glyph",
+]);
+
+/// Inflected forms to try for a query word: "deleting" -> "delete",
+/// "accounts" -> "account", "uploaded" -> "upload".
+export function forms(word: string): string[] {
+  const out = [word];
+  if (word.length > 5 && word.endsWith("ing")) {
+    out.push(word.slice(0, -3), word.slice(0, -3) + "e");
+  }
+  if (word.length > 4 && word.endsWith("ed")) {
+    out.push(word.slice(0, -2), word.slice(0, -1));
+  }
+  if (word.length > 4 && word.endsWith("es")) out.push(word.slice(0, -2));
+  if (word.length > 3 && word.endsWith("s") && !word.endsWith("ss")) {
+    out.push(word.slice(0, -1));
+  }
+  return out;
+}
+
+/// An icon's meanings, indexed for search: whole phrases, and each meaning
+/// word with the position of the first meaning that uses it (earlier
+/// meanings are the icon's main use).
+interface MeaningIndex {
+  phrases: Set<string>;
+  words: Map<string, number>;
+}
+const meaningCache = new Map<string, MeaningIndex>();
+function meaningIndex(name: string): MeaningIndex {
+  let m = meaningCache.get(name);
+  if (!m) {
+    const phrases = new Set<string>();
+    const words = new Map<string, number>();
+    meaningsOf(name).forEach((meaning, i) => {
+      const ws = queryWords(meaning);
+      phrases.add(ws.join(" "));
+      for (const w of ws) if (!words.has(w)) words.set(w, i);
+    });
+    m = { phrases, words };
+    meaningCache.set(name, m);
+  }
+  return m;
 }
 
 /// Icon names are stable, so their word split is cached across keystrokes.
@@ -415,15 +480,42 @@ export function scoreWord(name: string, ws: string[], token: string): number {
   return 0;
 }
 
-/// Scores an icon against every query word. Returns null when any word fails,
-/// so additional words narrow the result set instead of widening it.
-function scoreName(name: string, tokens: string[]): number | null {
+/// Scores one query word against an icon's name, then its meanings.
+function scoreToken(name: string, ws: string[], token: string): number {
+  const s = scoreWord(name, ws, token);
+  if (s >= S_MEANING_WORD) return s;
+  const { words } = meaningIndex(name);
+  let best = s;
+  for (const f of forms(token)) {
+    const at = words.get(f);
+    if (at !== undefined) {
+      best = Math.max(best, S_MEANING_WORD - Math.min(at, 10) * 4);
+    }
+  }
+  return best;
+}
+
+interface Scored {
+  score: number;
+  /// How many query words the icon satisfied.
+  matched: number;
+}
+
+function scoreName(name: string, tokens: string[]): Scored {
   const ws = nameWords(name);
   let total = 0;
+  let matched = 0;
   for (const token of tokens) {
-    const s = scoreWord(name, ws, token);
-    if (s === 0) return null;
-    total += s;
+    const s = scoreToken(name, ws, token);
+    if (s > 0) {
+      total += s;
+      matched++;
+    }
+  }
+  if (!matched) return { score: 0, matched: 0 };
+
+  if (tokens.length > 1 && meaningIndex(name).phrases.has(tokens.join(" "))) {
+    total += S_MEANING_PHRASE;
   }
 
   // Reward the whole query reading as the start of the name, so "arrow right"
@@ -437,44 +529,55 @@ function scoreName(name: string, tokens: string[]): number | null {
   total -= Math.max(0, ws.length - tokens.length) * 6;
   total -= name.length * 0.5;
 
-  return total;
+  return { score: total, matched };
+}
+
+/// The query's meaningful words: filler dropped unless an icon name uses it.
+function contentWords<T extends { base: string }>(
+  items: readonly T[],
+  tokens: string[],
+): string[] {
+  const kept = tokens.filter(
+    (t) => !STOP_WORDS.has(t) || items.some((it) => nameWords(it.base).includes(t)),
+  );
+  return kept.length ? kept : tokens;
 }
 
 /// Filter and rank icons by relevance. An empty query returns the full list
 /// unchanged (preserving category order).
+///
+/// Icons satisfying every query word come first, ranked by score. If none
+/// does ("delete account" when no single icon is both), the icons that
+/// satisfy the most words are returned, so a query never empties the grid
+/// while parts of it still match.
 export function fuzzyFilter<T extends { base: string }>(
   items: readonly T[],
   query: string,
 ): T[] {
-  const tokens = queryWords(query);
-  if (!tokens.length) return items.slice();
-
-  const scored = rank(items, tokens);
-  if (scored.length) return scored;
-
-  // Nothing matched every word. Drop the words that match nothing anywhere —
-  // filler like the "icon" in "search icon" — and rank on what is left.
-  const live = tokens.filter((t) =>
-    items.some((it) => scoreWord(it.base, nameWords(it.base), t) > 0),
-  );
-  if (!live.length || live.length === tokens.length) return [];
-  return rank(items, live);
+  const raw = queryWords(query);
+  if (!raw.length) return items.slice();
+  return rank(items, contentWords(items, raw));
 }
 
 function rank<T extends { base: string }>(
   items: readonly T[],
   tokens: string[],
 ): T[] {
-  const scored: { item: T; score: number; base: string }[] = [];
+  const scored: { item: T; score: number; matched: number; base: string }[] = [];
+  let best = 0;
   for (const item of items) {
-    const score = scoreName(item.base, tokens);
-    if (score !== null) scored.push({ item, score, base: item.base });
+    const { score, matched } = scoreName(item.base, tokens);
+    if (!matched) continue;
+    if (matched > best) best = matched;
+    scored.push({ item, score, matched, base: item.base });
   }
-  scored.sort(
-    (a, b) =>
-      b.score - a.score ||
-      a.base.length - b.base.length ||
-      (a.base < b.base ? -1 : 1),
-  );
-  return scored.map(({ item }) => item);
+  return scored
+    .filter((s) => s.matched === best)
+    .sort(
+      (a, b) =>
+        b.score - a.score ||
+        a.base.length - b.base.length ||
+        (a.base < b.base ? -1 : 1),
+    )
+    .map(({ item }) => item);
 }

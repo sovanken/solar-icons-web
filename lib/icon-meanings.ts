@@ -776,6 +776,7 @@ export const ICON_MEANINGS: Record<string, string[]> = {
   "database": ["database", "data", "storage"],
   "server": ["server", "backend", "hosting"],
   "cloud-upload": ["upload to cloud", "backup"],
+  "file-send": ["upload file", "send file", "share file", "attach file"],
   "cloud-download": ["download from cloud", "restore"],
   "folder": ["folder", "directory"],
   "file-text": ["document", "text file", "terms", "policy"],

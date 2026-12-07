@@ -9,8 +9,8 @@ import { useMediaQuery } from "./use-media-query";
 /// Every example here returns results with lib/search.ts; multi-word
 /// purposes only match when one icon carries both words, so "delete
 /// account" or "dark mode" would land on an empty grid.
-const PLACEHOLDER = "Try “delete”, “dark theme” or “edit profile”";
-const PLACEHOLDER_SHORT = "Try “delete” or “dark theme”";
+const PLACEHOLDER = "Try “delete account”, “dark mode” or “more options”";
+const PLACEHOLDER_SHORT = "Try “delete account” or “dark mode”";
 
 function isTypingInField(target: EventTarget | null) {
   if (!(target instanceof HTMLElement)) return false;
