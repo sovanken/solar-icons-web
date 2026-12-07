@@ -7,9 +7,22 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-sans);
-  --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-sans);
+  --font-sans: var(--font-inter);
+  --font-mono: var(--font-jetbrains-mono);
+  --font-heading: var(--font-space-grotesk);
+  /* Brand + redesign surfaces (see :root for values) */
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-brand-soft: var(--brand-soft);
+  --color-brand-text: var(--brand-text);
+  --color-panel: var(--panel);
+  --color-panel-raised: var(--panel-raised);
+  --color-panel-border: var(--panel-border);
+  --color-panel-foreground: var(--panel-foreground);
+  --color-panel-muted: var(--panel-muted);
+  --color-code: var(--code);
+  --color-code-foreground: var(--code-foreground);
+  --color-surface-active: var(--surface-active);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -48,73 +61,114 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
+/* Light: the redesign's warm paper palette with navy as the brand colour.
+   Navy #163494 is the solar_iconkit signature colour (logo). */
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --background: #FBF8F3;
+  --foreground: #1B1A17;
+  --card: #FFFFFF;
+  --card-foreground: #1B1A17;
+  --popover: #FFFFFF;
+  --popover-foreground: #1B1A17;
+  --primary: #163494;
+  --primary-foreground: #FFFFFF;
+  --secondary: #F3EEE4;
+  --secondary-foreground: #1B1A17;
+  --muted: #F3EEE4;
+  --muted-foreground: #5F5A50;
+  --accent: #F1EBE0;
+  --accent-foreground: #1B1A17;
+  --destructive: #C2412D;
+  --border: #E8E2D8;
+  --input: #E8E2D8;
+  --ring: #163494;
+  --chart-1: #163494;
+  --chart-2: #5F5A50;
+  --chart-3: #A8A094;
+  --chart-4: #7B98F4;
+  --chart-5: #E8E2D8;
+  --radius: 0.75rem;
+  --sidebar: #FBF8F3;
+  --sidebar-foreground: #1B1A17;
+  --sidebar-primary: #163494;
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-accent: #F1EBE0;
+  --sidebar-accent-foreground: #1B1A17;
+  --sidebar-border: #E8E2D8;
+  --sidebar-ring: #163494;
+
+  --brand: #163494;
+  --brand-foreground: #FFFFFF;
+  --brand-soft: #E6EBFA;      /* tinted fill: selected card, eyebrow chips */
+  --brand-text: #163494;      /* brand-coloured text on the page background */
+  --surface-active: #1B1A17;  /* active nav pill / style chip */
+  --panel: #141311;           /* dark inspector + code surfaces (both themes) */
+  --panel-raised: #1F1D1A;
+  --panel-border: #2A2824;
+  --panel-foreground: #F3EEE4;
+  --panel-muted: #A8A094;
+  --code: #0B0A09;
+  --code-foreground: #F3EEE4;
 }
 
+/* Dark: same structure on charcoal; navy lightens to stay readable. */
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --background: #11100E;
+  --foreground: #F3EEE4;
+  --card: #1B1A17;
+  --card-foreground: #F3EEE4;
+  --popover: #1B1A17;
+  --popover-foreground: #F3EEE4;
+  --primary: #7B98F4;
+  --primary-foreground: #0B0A09;
+  --secondary: #24221E;
+  --secondary-foreground: #F3EEE4;
+  --muted: #24221E;
+  --muted-foreground: #A8A094;
+  --accent: #2A2824;
+  --accent-foreground: #F3EEE4;
+  --destructive: #F2735B;
+  --border: #2A2824;
+  --input: #3A3730;
+  --ring: #7B98F4;
+  --chart-1: #7B98F4;
+  --chart-2: #A8A094;
+  --chart-3: #5F5A50;
+  --chart-4: #163494;
+  --chart-5: #3A3730;
+  --sidebar: #11100E;
+  --sidebar-foreground: #F3EEE4;
+  --sidebar-primary: #7B98F4;
+  --sidebar-primary-foreground: #0B0A09;
+  --sidebar-accent: #2A2824;
+  --sidebar-accent-foreground: #F3EEE4;
+  --sidebar-border: #2A2824;
+  --sidebar-ring: #7B98F4;
+
+  --brand: #7B98F4;
+  --brand-foreground: #0B0A09;
+  --brand-soft: #1C2440;
+  --brand-text: #9DB2F7;
+  --surface-active: #F3EEE4;
+  --panel: #0B0A09;
+  --panel-raised: #1B1A17;
+  --panel-border: #2A2824;
+  --panel-foreground: #F3EEE4;
+  --panel-muted: #A8A094;
+  --code: #060505;
+  --code-foreground: #F3EEE4;
+}
+
+/* One container for every page and the header, so the logo, page content
+   and footers share the same left and right edges at every width. */
+@utility page-container {
+  width: 100%;
+  max-width: 1376px;
+  margin-inline: auto;
+  padding-inline: 1rem;
+  @media (width >= 40rem) {
+    padding-inline: 2rem;
+  }
 }
 
 @layer base {
@@ -124,8 +178,31 @@
   body {
     @apply bg-background text-foreground;
   }
+  /* Tailwind v4 leaves buttons with the default arrow; every clickable
+     control here gets the hand, as users expect. */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"],
+  select,
+  summary,
+  label:has(input[type="checkbox"]),
+  input[type="range"] {
+    cursor: pointer;
+  }
+  h1, h2, h3, h4 {
+    font-family: var(--font-heading);
+    letter-spacing: -0.02em;
+  }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklab, var(--muted-foreground) 35%, transparent) transparent;
+  }
   html {
     @apply font-sans;
+    /* Always reserve the scrollbar's space, so pages and categories with
+       few icons (no scrollbar) don't shift sideways against long ones. */
+    scrollbar-gutter: stable;
+    font-feature-settings: "cv11", "ss01";
     --icon-size: 48px;
   }
 }

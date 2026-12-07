@@ -7,7 +7,8 @@ import { STYLE_MAP } from "@/lib/libraries";
 /// Two-way sync between the app store and the URL query string.
 ///
 /// URL params:
-///   ?icon=home-2               opens the icon detail dialog for that base name
+///   ?icon=home-2               inspects that icon (side panel on desktop,
+///                              bottom sheet on phones)
 ///   ?style=bold-duotone        selects a specific style
 ///   ?category=Arrows           filters the grid to a category
 ///   ?q=search-term             pre-fills the search filter
