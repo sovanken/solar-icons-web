@@ -188,6 +188,9 @@
   }
   html {
     @apply font-sans;
+    /* Always reserve the scrollbar's space, so pages and categories with
+       few icons (no scrollbar) don't shift sideways against long ones. */
+    scrollbar-gutter: stable;
     font-feature-settings: "cv11", "ss01";
     --icon-size: 48px;
   }

@@ -39,6 +39,8 @@ const SWATCHES = [
   { name: "Sky", hex: "#5BB3F2" },
 ] as const;
 
+/// Flutter's default icon size.
+const DEFAULT_SIZE = 24;
 const SIZE_MIN = 16;
 const SIZE_MAX = 96;
 const RASTER_DEFAULT = 256;
@@ -79,12 +81,14 @@ function useInspector(target: SelectedIcon | null, items: VisibleItem[]) {
     setVariant(viewStyle);
   }
 
-  const [size, setSize] = useState(48);
-  // Until a swatch is picked, the colour follows the theme: navy on the
-  // light site, light navy on the dark one, so the preview reads on both.
+  // Defaults match Flutter's: 24px and the ambient IconTheme colour. Copied
+  // code only names a size or colour once the user changes it, so the
+  // default copy is the plain widget.
+  const [size, setSize] = useState(DEFAULT_SIZE);
   const { resolvedTheme } = useTheme();
-  const [pickedColor, setColor] = useState<string | null>(null);
-  const color = pickedColor ?? (resolvedTheme === "dark" ? SWATCHES[1].hex : SWATCHES[0].hex);
+  /// null = no colour chosen: the preview uses the theme's text colour.
+  const [color, setColor] = useState<string | null>(null);
+  const darkTheme = resolvedTheme === "dark";
   const [withExtras, setWithExtras] = useState(true);
   const [tab, setTab] = useState<Tab>("flutter");
   const [rasterSize, setRasterSize] = useState<number>(RASTER_DEFAULT);
@@ -134,7 +138,13 @@ function useInspector(target: SelectedIcon | null, items: VisibleItem[]) {
   }, [base, items]);
 
   const flutterFull = target
-    ? flutterSnippet(base, variant, withExtras ? { size, colorHex: color } : {})
+    ? flutterSnippet(
+        base,
+        variant,
+        withExtras
+          ? { size: size !== DEFAULT_SIZE ? size : undefined, colorHex: color ?? undefined }
+          : {},
+      )
     : "";
   const flutterShort = target ? flutterSnippet(base, variant) : "";
   const tabText: Record<Tab, string> = {
@@ -208,6 +218,7 @@ function useInspector(target: SelectedIcon | null, items: VisibleItem[]) {
     size,
     setSize,
     color,
+    darkTheme,
     setColor,
     withExtras,
     setWithExtras,
@@ -572,7 +583,9 @@ function PreviewTile({
   iconSize: number;
   keyline?: boolean;
 }) {
-  const light = isDark(s.color);
+  // No colour chosen: the tile follows the theme and the icon takes its
+  // text colour. A chosen colour gets whichever tile it contrasts with.
+  const light = s.color ? isDark(s.color) : !s.darkTheme;
   return (
     <div
       className={cn(
@@ -587,7 +600,10 @@ function PreviewTile({
         role="img"
         aria-label={`${s.base} icon, ${s.activeStyle.label} style`}
         className={keyline ? "absolute inset-[6%] h-[88%] w-[88%]" : "relative"}
-        style={keyline ? { color: s.color } : { color: s.color, width: iconSize, height: iconSize }}
+        style={{
+          ...(s.color ? { color: s.color } : {}),
+          ...(keyline ? {} : { width: iconSize, height: iconSize }),
+        }}
       />
     </div>
   );
@@ -674,6 +690,19 @@ function SizeAndColor({ s }: { s: InspectorState }) {
         className="w-full accent-brand focus-visible:outline-none"
       />
       <div role="group" aria-label="Preview colour" className="flex gap-2">
+        <button
+          type="button"
+          onClick={() => s.setColor(null)}
+          aria-pressed={s.color === null}
+          aria-label="Default colour (follows the theme; no colour in code)"
+          title="Default: follows IconTheme, no colour in the code"
+          style={{ backgroundImage: "linear-gradient(135deg, #F3EEE4 50%, #1B1A17 50%)" }}
+          className={cn(
+            "h-10 w-10 rounded-full border-2 transition-colors",
+            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-panel",
+            s.color === null ? "border-panel-foreground" : "border-panel-border",
+          )}
+        />
         {SWATCHES.map((sw) => {
           const active = s.color === sw.hex;
           return (
@@ -686,7 +715,7 @@ function SizeAndColor({ s }: { s: InspectorState }) {
               title={`${sw.name} ${sw.hex}`}
               style={{ backgroundColor: sw.hex }}
               className={cn(
-                "h-11 w-11 rounded-full border-2 transition-colors",
+                "h-10 w-10 rounded-full border-2 transition-colors",
                 "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-panel",
                 active ? "border-panel-foreground" : "border-panel-border",
               )}
