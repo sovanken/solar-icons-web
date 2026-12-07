@@ -1,210 +1,118 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { Icon } from "@iconify/react";
+import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
+import { DOC_GROUPS, SECTION_OF } from "@/components/docs/nav-data";
 
-export interface TocItem {
-  id: string;
-  label: string;
-  parent?: string;
-}
+/// Distance from the top of the viewport at which a heading counts as
+/// "reached": below the sticky header (and the mobile section bar), a little
+/// past where anchor links land (scroll-mt-32 = 128 px).
+const SPY_OFFSET = 150;
 
-interface TocGroup {
-  parent: TocItem;
-  children: TocItem[];
-}
-
-/// Highlight the active section AND provide a collapsible tree.
-///
-/// Items with `parent` are grouped under their parent. Parents render with a
-/// chevron and expand/collapse on click. Children render indented with a
-/// vertical guide line on the left, similar to VSCode / Docusaurus sidebars.
-///
-/// Scroll-position detection is unchanged from the earlier version: find the
-/// last section whose top has crossed a 120 px offset from the top of the
-/// scroll container, with a bottom-of-scroll override for short trailing
-/// sections.
-export function DocsToc({
-  items,
-  scrollRootId,
-}: {
-  items: TocItem[];
-  scrollRootId: string;
-}) {
-  const [activeId, setActiveId] = useState<string>(items[0]?.id ?? "");
-
-  // Build the parent → children groups. Flat items (no parent, no children)
-  // pass through as parents with an empty children array.
-  const groups = useMemo<TocGroup[]>(() => {
-    const result: TocGroup[] = [];
-    let current: TocGroup | null = null;
-    for (const item of items) {
-      if (item.parent) {
-        // Attach to the most recent group with matching parent id.
-        if (current && current.parent.id === item.parent) {
-          current.children.push({ ...item, label: item.label.trim() });
-        } else {
-          // Orphan child — no matching parent above it. Treat as top-level.
-          result.push({
-            parent: { ...item, label: item.label.trim() },
-            children: [],
-          });
-        }
-      } else {
-        current = { parent: item, children: [] };
-        result.push(current);
-      }
-    }
-    return result;
-  }, [items]);
-
-  // Expansion state per parent id. Default: everything expanded so nothing
-  // hides unless the user chooses to collapse.
-  const [expanded, setExpanded] = useState<Record<string, boolean>>(() => {
-    const initial: Record<string, boolean> = {};
-    for (const g of groups) {
-      if (g.children.length > 0) initial[g.parent.id] = true;
-    }
-    return initial;
-  });
-
-  // When the active section changes to a child, auto-expand its parent so
-  // the highlight is visible. Never auto-collapse — user might want it open.
-  // Adjusted during render so the parent is already open on the frame the
-  // highlight moves.
-  const [prevActiveId, setPrevActiveId] = useState(activeId);
-  if (activeId !== prevActiveId) {
-    setPrevActiveId(activeId);
-    const parent = items.find((i) => i.id === activeId)?.parent;
-    if (parent) {
-      setExpanded((prev) => (prev[parent] ? prev : { ...prev, [parent]: true }));
-    }
-  }
+/// Scroll-spy over the window: returns the id of the last anchor whose top
+/// has crossed SPY_OFFSET. At the very bottom of the page the last anchor
+/// wins, so short trailing sections can still become active.
+export function useScrollSpy(ids: string[]): string {
+  const [activeId, setActiveId] = useState(ids[0] ?? "");
 
   useEffect(() => {
-    const root = document.getElementById(scrollRootId);
-    if (!root) return;
-
-    const targets = items
-      .map((i) => {
-        const el = document.getElementById(i.id);
-        return el ? ({ id: i.id, el } as const) : null;
-      })
-      .filter((t): t is { id: string; el: HTMLElement } => t !== null);
+    const targets = ids
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => el !== null);
     if (targets.length === 0) return;
 
-    const OFFSET = 120;
-    let rafId = 0;
-
+    let raf = 0;
     const update = () => {
-      rafId = 0;
-      const rootTop = root.getBoundingClientRect().top;
+      raf = 0;
       let current = targets[0].id;
-      for (const t of targets) {
-        const relTop = t.el.getBoundingClientRect().top - rootTop;
-        if (relTop - OFFSET <= 0) current = t.id;
+      for (const el of targets) {
+        if (el.getBoundingClientRect().top - SPY_OFFSET <= 0) current = el.id;
         else break;
       }
-      const atBottom =
-        root.scrollTop + root.clientHeight >= root.scrollHeight - 4;
-      if (atBottom) current = targets[targets.length - 1].id;
+      const doc = document.documentElement;
+      if (window.scrollY + window.innerHeight >= doc.scrollHeight - 4) {
+        current = targets[targets.length - 1].id;
+      }
       setActiveId(current);
     };
-
     const onScroll = () => {
-      if (rafId !== 0) return;
-      rafId = requestAnimationFrame(update);
+      if (raf === 0) raf = requestAnimationFrame(update);
     };
 
-    root.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll, { passive: true });
     update();
-
     return () => {
-      root.removeEventListener("scroll", onScroll);
+      window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
-      if (rafId !== 0) cancelAnimationFrame(rafId);
+      if (raf !== 0) cancelAnimationFrame(raf);
     };
-  }, [items, scrollRootId]);
+  }, [ids]);
 
-  const toggle = (id: string) =>
-    setExpanded((prev) => ({ ...prev, [id]: !prev[id] }));
+  return activeId;
+}
+
+/// Right-hand "On this page" rail. Lists the sections of the nav group the
+/// reader is in; the active section also lists its sub-headings. The active
+/// entry carries a brand-coloured marker on the guide line.
+export function DocsToc({ activeId }: { activeId: string }) {
+  const sectionId = SECTION_OF[activeId] ?? activeId;
+  const group =
+    DOC_GROUPS.find((g) => g.sections.some((s) => s.id === sectionId)) ?? DOC_GROUPS[0];
 
   return (
-    <nav className="p-4 space-y-0.5 sticky top-0">
-      <div className="mb-2 px-2 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-        Contents
-      </div>
-      {groups.map(({ parent, children }) => {
-        const hasChildren = children.length > 0;
-        const isOpen = expanded[parent.id] ?? true;
-        const parentActive = activeId === parent.id;
-        return (
-          <div key={parent.id}>
-            {/* Parent row */}
-            <div
-              className={cn(
-                "flex items-center rounded-md transition-colors",
-                parentActive
-                  ? "bg-muted text-foreground"
-                  : "text-muted-foreground hover:text-foreground hover:bg-muted",
+    <nav aria-label="On this page" className="flex flex-col gap-3">
+      <p className="text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+        On this page
+      </p>
+      <ul className="flex flex-col">
+        {group.sections.map((s) => {
+          const open = s.id === sectionId;
+          return (
+            <li key={s.id}>
+              <TocLink id={s.id} label={s.label} active={activeId === s.id} />
+              {open && s.subs && s.subs.length > 0 && (
+                <ul className="flex flex-col">
+                  {s.subs.map((sub) => (
+                    <li key={sub.id}>
+                      <TocLink id={sub.id} label={sub.label} active={activeId === sub.id} nested />
+                    </li>
+                  ))}
+                </ul>
               )}
-            >
-              <a
-                href={`#${parent.id}`}
-                className={cn(
-                  "flex-1 min-w-0 px-2 py-1.5 text-[13px] truncate",
-                  parentActive && "font-medium",
-                )}
-              >
-                {parent.label}
-              </a>
-              {hasChildren && (
-                <button
-                  type="button"
-                  onClick={() => toggle(parent.id)}
-                  aria-expanded={isOpen}
-                  aria-label={
-                    isOpen ? `Collapse ${parent.label}` : `Expand ${parent.label}`
-                  }
-                  className="shrink-0 grid h-7 w-7 place-items-center rounded-md hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
-                >
-                  <Icon
-                    icon="solar:alt-arrow-down-linear"
-                    className={cn(
-                      "h-3.5 w-3.5 transition-transform duration-150",
-                      !isOpen && "-rotate-90",
-                    )}
-                  />
-                </button>
-              )}
-            </div>
-            {/* Children — indented with a vertical guide line */}
-            {hasChildren && isOpen && (
-              <div className="ml-3 mt-0.5 border-l border-border/60 pl-2 space-y-0.5">
-                {children.map((child) => {
-                  const active = activeId === child.id;
-                  return (
-                    <a
-                      key={child.id}
-                      href={`#${child.id}`}
-                      className={cn(
-                        "block rounded-md px-2 py-1 text-[12.5px] transition-colors",
-                        active
-                          ? "bg-muted text-foreground font-medium"
-                          : "text-muted-foreground hover:text-foreground hover:bg-muted",
-                      )}
-                    >
-                      {child.label}
-                    </a>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-        );
-      })}
+            </li>
+          );
+        })}
+      </ul>
     </nav>
+  );
+}
+
+function TocLink({
+  id,
+  label,
+  active,
+  nested,
+}: {
+  id: string;
+  label: string;
+  active: boolean;
+  nested?: boolean;
+}) {
+  return (
+    <a
+      href={`#${id}`}
+      aria-current={active ? "location" : undefined}
+      className={cn(
+        "block border-l-2 py-1.5 text-[13px] leading-snug transition-colors",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        nested ? "pl-6 text-[12.5px]" : "pl-3.5",
+        active
+          ? "border-brand font-semibold text-foreground"
+          : "border-border text-muted-foreground hover:border-foreground hover:text-foreground",
+      )}
+    >
+      {label}
+    </a>
   );
 }
