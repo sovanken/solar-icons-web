@@ -125,7 +125,7 @@ export function Code({
 }
 
 /** Light card that shows what a sample renders. */
-export function Preview({
+function Preview({
   children,
   label,
   className,

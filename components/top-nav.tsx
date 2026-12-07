@@ -2,13 +2,12 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { Icon } from "@iconify/react";
 import { BrandLogo } from "@/components/brand-logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
-import { useStore } from "@/lib/store";
 import { PUB_URL, REPO_URL } from "@/lib/site-stats";
 
 const LINKS = [
@@ -29,31 +28,6 @@ function isActive(pathname: string, href: string) {
 export function TopNav({ className }: { className?: string }) {
   const pathname = usePathname() ?? "/";
   const [open, setOpen] = useState(false);
-  const router = useRouter();
-  const { setCommandOpen } = useStore();
-
-  // The search palette lives on Browse (it needs the icon catalog). From
-  // another page, go there and open it; the store survives the navigation.
-  const openSearch = () => {
-    if (pathname !== "/") router.push("/");
-    setCommandOpen(true);
-  };
-
-  const searchButton = (extra?: string) => (
-    <button
-      type="button"
-      onClick={openSearch}
-      aria-label="Search icons (Ctrl+K)"
-      title="Search icons (Ctrl+K)"
-      className={cn(
-        "inline-flex h-9 w-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:text-foreground",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-        extra,
-      )}
-    >
-      <Icon icon="solar:magnifier-linear" className="h-5 w-5" />
-    </button>
-  );
 
   return (
     <header
@@ -91,11 +65,9 @@ export function TopNav({ className }: { className?: string }) {
               </Link>
             );
           })}
-          {searchButton("-ml-2")}
         </nav>
 
         <div className="flex items-center gap-2 justify-self-end">
-          {searchButton("md:hidden")}
           <ThemeToggle />
           <a
             href={PUB_URL}

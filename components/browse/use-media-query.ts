@@ -22,4 +22,5 @@ export function useMediaQuery(query: string): boolean {
 
 /// The breakpoint at which the inspector sits beside the grid instead of
 /// opening as a bottom sheet. Matches Tailwind's `lg`.
-export const DESKTOP_QUERY = "(min-width: 1024px)";
+/// Icon details open as a centred dialog from here up, a bottom sheet below.
+export const DIALOG_QUERY = "(min-width: 768px)";

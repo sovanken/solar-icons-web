@@ -228,67 +228,122 @@ function useInspector(target: SelectedIcon | null, items: VisibleItem[]) {
 type InspectorState = ReturnType<typeof useInspector>;
 
 /* -------------------------------------------------------------------------- */
-/* Desktop: sticky dark panel                                                 */
+/* Tablet and desktop: dialog                                                 */
 /* -------------------------------------------------------------------------- */
 
-interface PanelProps {
-  /// The selected icon, or the first result when nothing is selected.
-  target: SelectedIcon | null;
-  /// True when `target` is a fallback preview rather than a selection.
-  previewOnly: boolean;
+interface DialogProps {
+  selected: SelectedIcon | null;
+  onClose: () => void;
+  /// The whole catalog, for "Also found by".
   items: VisibleItem[];
+  /// The icons the grid shows, in order, for previous / next.
+  visible: VisibleItem[];
+  onNavigate: (item: VisibleItem) => void;
 }
 
-export function InspectorPanel({ target, previewOnly, items }: PanelProps) {
-  const s = useInspector(target, items);
+/**
+ * Everything about one icon in a single screen: preview, style, size and
+ * colour on the left; name, code and downloads on the right. Sized to fit
+ * without scrolling. Left / right arrow keys (or the header arrows) step
+ * through the icons the grid shows.
+ */
+export function InspectorDialog({ selected, onClose, items, visible, onNavigate }: DialogProps) {
+  const s = useInspector(selected, items);
+  const index = selected ? visible.findIndex((v) => v.base === selected.base) : -1;
+  const prev = index > 0 ? visible[index - 1] : null;
+  const next = index >= 0 && index < visible.length - 1 ? visible[index + 1] : null;
+
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    const t = e.target as HTMLElement;
+    if (t.closest("input, select, textarea, [role='tab']")) return;
+    if (e.key === "ArrowLeft" && prev) {
+      e.preventDefault();
+      onNavigate(prev);
+    } else if (e.key === "ArrowRight" && next) {
+      e.preventDefault();
+      onNavigate(next);
+    }
+  };
+
+  const navButton =
+    "grid h-9 w-9 place-items-center rounded-full text-panel-muted transition-colors hover:bg-panel-raised hover:text-panel-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-30";
 
   return (
-    <aside
-      aria-label="Icon inspector"
-      className={cn(
-        "sticky top-[132px] flex max-h-[calc(100vh-148px)] w-[320px] shrink-0 flex-col gap-5 overflow-y-auto [&>*]:shrink-0 rounded-[20px] bg-panel p-6 text-panel-foreground xl:w-[360px]",
-        "[scrollbar-color:var(--panel-border)_transparent]",
-      )}
-    >
-      {!target ? (
-        <div className="grid min-h-[320px] place-items-center text-center">
-          <div>
-            <Icon icon="solar:cursor-linear" aria-hidden="true" className="mx-auto mb-3 h-10 w-10 text-panel-muted" />
-            <p className="text-sm font-medium">Pick an icon to inspect it</p>
-            <p className="mt-1 text-[13px] text-panel-muted">Its code, sizes and downloads appear here.</p>
-          </div>
-        </div>
-      ) : (
-        <>
-          <PreviewTile s={s} className="h-44" iconSize={s.size} />
-          <StyleVariants s={s} />
+    <Dialog.Root open={!!selected} onOpenChange={(o) => !o && onClose()}>
+      <Dialog.Portal>
+        <Dialog.Backdrop
+          className={cn(
+            "fixed inset-0 z-50 bg-black/30 backdrop-blur-md",
+            "motion-safe:transition-opacity motion-safe:duration-150 data-ending-style:opacity-0 data-starting-style:opacity-0",
+          )}
+        />
+        <Dialog.Popup
+          aria-label={selected ? `${selected.base} icon details` : "Icon details"}
+          onKeyDown={onKeyDown}
+          className={cn(
+            "fixed top-1/2 left-1/2 z-50 max-h-[92vh] w-[min(920px,calc(100vw-3rem))] -translate-x-1/2 -translate-y-1/2 overflow-y-auto",
+            "rounded-3xl bg-panel p-6 text-panel-foreground shadow-2xl outline-none",
+            "motion-safe:transition-[opacity,transform] motion-safe:duration-150",
+            "data-ending-style:scale-[0.97] data-ending-style:opacity-0 data-starting-style:scale-[0.97] data-starting-style:opacity-0",
+          )}
+        >
+          {selected && (
+            <div className="grid grid-cols-[300px_minmax(0,1fr)] gap-7">
+              <div className="flex flex-col gap-4">
+                <PreviewTile s={s} className="h-[252px]" iconSize={s.size} />
+                <StyleVariants s={s} />
+                <SizeAndColor s={s} />
+              </div>
 
-          <div className="flex flex-col gap-2">
-            <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1.5">
-              <h2 className="min-w-0 text-2xl leading-tight font-semibold [overflow-wrap:anywhere]">
-                {s.base}
-              </h2>
-              <ConstantButton s={s} />
+              <div className="flex min-w-0 flex-col gap-5">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex min-w-0 flex-col gap-1">
+                    <Dialog.Title className="text-2xl leading-tight font-semibold [overflow-wrap:anywhere]">
+                      {s.base}
+                    </Dialog.Title>
+                    <div className="flex">
+                      <ConstantButton s={s} />
+                    </div>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-0.5">
+                    <button
+                      type="button"
+                      onClick={() => prev && onNavigate(prev)}
+                      disabled={!prev}
+                      aria-label={prev ? `Previous icon: ${prev.base}` : "Previous icon"}
+                      title="Previous (←)"
+                      className={navButton}
+                    >
+                      <Icon icon="solar:alt-arrow-left-linear" aria-hidden="true" className="h-5 w-5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => next && onNavigate(next)}
+                      disabled={!next}
+                      aria-label={next ? `Next icon: ${next.base}` : "Next icon"}
+                      title="Next (→)"
+                      className={navButton}
+                    >
+                      <Icon icon="solar:alt-arrow-right-linear" aria-hidden="true" className="h-5 w-5" />
+                    </button>
+                    <Dialog.Close aria-label="Close" title="Close (Esc)" className={cn(navButton, "ml-1")}>
+                      <Icon icon="solar:close-circle-linear" aria-hidden="true" className="h-5 w-5" />
+                    </Dialog.Close>
+                  </div>
+                </div>
+                {s.foundBy.length > 0 && (
+                  <p className="-mt-2 text-[13px] leading-normal text-panel-muted">
+                    Also found by: {s.foundBy.join(", ")}
+                  </p>
+                )}
+                <CodeTabs s={s} />
+                <Downloads s={s} />
+              </div>
             </div>
-            {s.foundBy.length > 0 && (
-              <p className="text-[13px] leading-normal text-panel-muted">
-                Also found by: {s.foundBy.join(", ")}
-              </p>
-            )}
-            {previewOnly && (
-              <p className="text-xs text-panel-muted">
-                Previewing the first result. Click any icon to inspect it.
-              </p>
-            )}
-          </div>
-
-          <SizeAndColor s={s} />
-          <CodeTabs s={s} />
-          <Downloads s={s} />
-          <InContext iconName={s.iconName} />
-        </>
-      )}
-    </aside>
+          )}
+        </Dialog.Popup>
+      </Dialog.Portal>
+    </Dialog.Root>
   );
 }
 
@@ -666,7 +721,7 @@ function CodeTabs({ s }: { s: InspectorState }) {
         aria-labelledby={`inspector-tab-${s.tab}`}
         className={cn(
           "overflow-auto rounded-xl bg-code p-4 font-mono text-[13px] leading-[1.6] text-code-foreground",
-          s.tab === "svg" && "max-h-48 text-[11px] break-all whitespace-pre-wrap",
+          s.tab === "svg" && "max-h-40 text-[11px] break-all whitespace-pre-wrap",
           s.tab === "name" && "break-all whitespace-pre-wrap",
         )}
       >

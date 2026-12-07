@@ -82,7 +82,7 @@ function MobileSections({ activeSection }: { activeSection: string }) {
     "Introduction";
 
   return (
-    <div className="sticky top-16 z-20 border-b border-border bg-background lg:hidden">
+    <div className="sticky top-[65px] z-20 border-b border-border bg-background lg:hidden">
       <div className="page-container">
         <button
           type="button"

@@ -1,43 +1,21 @@
-"use client";
-
-import { useEffect, useRef, useState } from "react";
-import { cn } from "@/lib/utils";
+import { SearchField } from "./search-field";
 import { StyleChips } from "./style-chips";
 
 /**
- * The style chips in a bar that pins under the header while the grid
- * scrolls, so the style can be switched from anywhere in the list. A hairline
- * appears only once the bar is actually stuck.
+ * Browse toolbar: search and the style chips in one row, pinned under the
+ * header so both stay in reach anywhere in the grid. On phones the chips
+ * drop to a second row that scrolls sideways.
  */
 export function StyleBar() {
-  const sentinel = useRef<HTMLDivElement>(null);
-  const [stuck, setStuck] = useState(false);
-
-  useEffect(() => {
-    const el = sentinel.current;
-    if (!el) return;
-    // The sentinel sits just above the bar; once it scrolls under the
-    // 64px header, the bar is pinned.
-    const io = new IntersectionObserver(([e]) => setStuck(!e.isIntersecting), {
-      rootMargin: "-64px 0px 0px 0px",
-    });
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
-
   return (
-    <>
-      <div ref={sentinel} aria-hidden="true" className="h-px" />
-      <div
-        className={cn(
-          "sticky top-16 z-20 border-b bg-background transition-colors duration-200",
-          stuck ? "border-border" : "border-transparent",
-        )}
-      >
-        <div className="page-container py-2.5">
+    <div className="sticky top-[65px] z-20 border-b border-border bg-background">
+      <div className="page-container flex flex-col gap-2 py-2 sm:flex-row sm:items-center sm:gap-4">
+        <SearchField />
+        <div aria-hidden="true" className="hidden h-6 w-px shrink-0 bg-border sm:block" />
+        <div className="min-w-0 sm:shrink-0">
           <StyleChips />
         </div>
       </div>
-    </>
+    </div>
   );
 }

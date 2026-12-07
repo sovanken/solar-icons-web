@@ -8,19 +8,18 @@ import { TopNav } from "@/components/top-nav";
 import { Sidebar } from "@/components/sidebar";
 import { IconGrid } from "@/components/icon-grid";
 import { CommandMenu } from "@/components/command-menu";
-import { SkeletonGrid, SidebarSkeleton, InspectorSkeleton } from "@/components/skeleton-grid";
+import { SkeletonGrid, SidebarSkeleton } from "@/components/skeleton-grid";
 import { UrlSync } from "@/components/url-sync";
-import { BrowseHero } from "@/components/browse/hero";
 import { StyleBar } from "@/components/browse/style-bar";
-import { InspectorPanel, InspectorSheet } from "@/components/browse/inspector";
+import { InspectorDialog, InspectorSheet } from "@/components/browse/inspector";
 import { useFlatIcons, useVisibleIcons } from "@/components/browse/use-visible-icons";
-import { DESKTOP_QUERY, useMediaQuery } from "@/components/browse/use-media-query";
+import { DIALOG_QUERY, useMediaQuery } from "@/components/browse/use-media-query";
 
 export function AppShell() {
   const [collection, setCollection] = useState<CollectionData | null>(null);
   const [error, setError] = useState<string | null>(null);
   const { selected, setSelected } = useStore();
-  const desktop = useMediaQuery(DESKTOP_QUERY);
+  const wide = useMediaQuery(DIALOG_QUERY);
 
   useEffect(() => {
     let cancelled = false;
@@ -35,18 +34,14 @@ export function AppShell() {
   const flat = useFlatIcons(collection);
   const visible = useVisibleIcons(collection, flat);
 
-  // With nothing selected, the desktop inspector previews the first result
-  // so the panel is never an empty slab; it does not touch the URL.
-  const inspected = selected ?? (visible[0] ?? null);
-
   return (
     <div className="flex min-h-screen flex-col">
       <UrlSync />
       <TopNav />
-      <BrowseHero />
+      <h1 className="sr-only">Solar icons for Flutter: search by name or meaning</h1>
       <StyleBar />
 
-      <main className="page-container flex flex-1 items-start gap-6 pt-3 pb-14 sm:pt-2 xl:gap-7">
+      <main className="page-container flex flex-1 items-start gap-6 pt-4 pb-14 sm:pt-6 xl:gap-8">
         {error ? (
           <div className="grid flex-1 place-items-center rounded-2xl border border-dashed border-border py-24">
             <div className="max-w-md px-6 text-center">
@@ -74,21 +69,25 @@ export function AppShell() {
               visible={visible}
               inspected={selected?.base ?? null}
             />
-            {desktop && (
-              <InspectorPanel target={inspected} previewOnly={!selected} items={flat} />
-            )}
           </>
         ) : (
           <>
             <SidebarSkeleton />
             <SkeletonGrid />
-            <InspectorSkeleton />
           </>
         )}
       </main>
 
       {collection && <CommandMenu categories={collection.categories} order={collection.order} />}
-      {!desktop && (
+      {wide ? (
+        <InspectorDialog
+          selected={selected}
+          onClose={() => setSelected(null)}
+          items={flat}
+          visible={visible}
+          onNavigate={(item) => setSelected({ base: item.base, category: item.category })}
+        />
+      ) : (
         <InspectorSheet selected={selected} onClose={() => setSelected(null)} items={flat} />
       )}
     </div>

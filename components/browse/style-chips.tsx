@@ -14,7 +14,7 @@ export function StyleChips() {
     <div
       role="group"
       aria-label="Icon style"
-      className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:gap-1.5 [&::-webkit-scrollbar]:hidden"
+      className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:flex-nowrap sm:overflow-visible sm:px-0 sm:gap-1.5 [&::-webkit-scrollbar]:hidden"
     >
       {STYLES.map((style) => {
         const active = viewStyle === style.id;

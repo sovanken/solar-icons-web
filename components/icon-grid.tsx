@@ -185,7 +185,7 @@ export function IconGrid({ collection, visible, inspected }: Props) {
           {noun} in {styleLabel}
         </p>
         <p className="text-[13px] text-muted-foreground">
-          Click an icon to inspect it. Shift-click to copy code.
+          Click an icon for code and downloads. Shift-click to copy code.
         </p>
       </div>
 
@@ -200,7 +200,7 @@ export function IconGrid({ collection, visible, inspected }: Props) {
       ) : (
         <div
           ref={gridRef}
-          className="grid-fade grid grid-cols-4 gap-2.5 sm:grid-cols-[repeat(auto-fill,minmax(120px,1fr))] sm:gap-3"
+          className="grid-fade grid grid-cols-4 border-t border-l border-border sm:grid-cols-[repeat(auto-fill,minmax(112px,1fr))]"
         >
           {visible.map((item, i) => (
             <IconCard

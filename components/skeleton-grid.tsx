@@ -12,14 +12,13 @@ export function SkeletonGrid({ count = 20 }: { count?: number }) {
         <div className="skeleton h-3.5 w-48 rounded" />
         <div className="skeleton hidden h-3.5 w-64 rounded md:block" />
       </div>
-      <div className="grid grid-cols-4 gap-2.5 sm:grid-cols-[repeat(auto-fill,minmax(120px,1fr))] sm:gap-3">
+      <div className="grid grid-cols-4 border-t border-l border-border sm:grid-cols-[repeat(auto-fill,minmax(112px,1fr))]">
         {Array.from({ length: count }).map((_, i) => (
           <div
             key={i}
-            className="flex h-16 flex-col items-center justify-center gap-3 rounded-[14px] border border-border bg-card sm:h-28"
+            className="grid aspect-square place-items-center border-r border-b border-border"
           >
-            <div className="skeleton h-7 w-7 rounded-lg" />
-            <div className="skeleton hidden h-2.5 w-14 rounded sm:block" />
+            <div className="skeleton h-8 w-8 rounded-lg sm:h-9 sm:w-9" />
           </div>
         ))}
       </div>
@@ -40,17 +39,3 @@ export function SidebarSkeleton() {
   );
 }
 
-export function InspectorSkeleton() {
-  return (
-    <div
-      aria-hidden="true"
-      className="hidden w-[320px] shrink-0 flex-col gap-5 rounded-[20px] bg-panel p-6 lg:flex xl:w-[360px]"
-    >
-      <div className="h-44 rounded-[14px] bg-panel-raised" />
-      <div className="h-6 w-32 rounded bg-panel-raised" />
-      <div className="h-3 w-48 rounded bg-panel-raised" />
-      <div className="h-28 rounded-xl bg-panel-raised" />
-      <div className="h-12 rounded-xl bg-panel-raised" />
-    </div>
-  );
-}

@@ -9,8 +9,8 @@ import { useMediaQuery } from "./use-media-query";
 /// Every example here returns results with lib/search.ts; multi-word
 /// purposes only match when one icon carries both words, so "delete
 /// account" or "dark mode" would land on an empty grid.
-const PLACEHOLDER = "Try “delete account”, “dark mode” or “more options”";
-const PLACEHOLDER_SHORT = "Try “delete account” or “dark mode”";
+const PLACEHOLDER = "Search icons, e.g. “delete account” or “dark mode”";
+const PLACEHOLDER_SHORT = "Search, e.g. “delete account”";
 
 function isTypingInField(target: EventTarget | null) {
   if (!(target instanceof HTMLElement)) return false;
@@ -25,7 +25,7 @@ function isTypingInField(target: EventTarget | null) {
 }
 
 /**
- * The hero search. Drives the store's `filter` (URL-synced as ?q=), which the
+ * The toolbar search. Drives the store's `filter` (URL-synced as ?q=), which the
  * grid ranks with the meaning-aware matcher in lib/search.ts. Pressing "/"
  * (or "s") anywhere outside a field focuses it.
  */
@@ -51,14 +51,13 @@ export function SearchField() {
   return (
     <label
       className={cn(
-        "flex h-[52px] items-center gap-2.5 rounded-[14px] border-[1.5px] border-foreground bg-card px-4 sm:h-14 sm:gap-3 sm:rounded-2xl sm:px-5",
-        "transition-shadow focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 focus-within:ring-offset-background",
+        "flex h-10 min-w-0 flex-1 items-center gap-2.5 px-1",
       )}
     >
       <Icon
         icon="solar:magnifier-linear"
         aria-hidden="true"
-        className="h-5 w-5 shrink-0 sm:h-[22px] sm:w-[22px]"
+        className="h-5 w-5 shrink-0 text-muted-foreground"
       />
       <span className="sr-only">Search icons by name or purpose</span>
       <input
@@ -77,7 +76,7 @@ export function SearchField() {
         autoComplete="off"
         spellCheck={false}
         className={cn(
-          "h-full min-w-0 flex-1 bg-transparent text-base outline-none",
+          "h-full min-w-0 flex-1 bg-transparent text-[15px] outline-none",
           "placeholder:text-muted-foreground",
           "[&::-webkit-search-cancel-button]:appearance-none",
         )}
