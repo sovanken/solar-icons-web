@@ -50,7 +50,6 @@ export const IconCard = memo(function IconCard({
             ? "bg-accent text-foreground"
             : "text-foreground hover:bg-accent",
       )}
-      style={{ contentVisibility: "auto", containIntrinsicSize: "auto 120px" }}
     >
       {isNew && (
         <span

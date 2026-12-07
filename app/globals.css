@@ -178,6 +178,17 @@
   body {
     @apply bg-background text-foreground;
   }
+  /* Tailwind v4 leaves buttons with the default arrow; every clickable
+     control here gets the hand, as users expect. */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"],
+  select,
+  summary,
+  label:has(input[type="checkbox"]),
+  input[type="range"] {
+    cursor: pointer;
+  }
   h1, h2, h3, h4 {
     font-family: var(--font-heading);
     letter-spacing: -0.02em;
